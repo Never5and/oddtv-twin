@@ -54,6 +54,7 @@ function layout(){
  const root=document.documentElement.style;
  root.setProperty('--s',unit+'px');root.setProperty('--x',cw/100+'px');root.setProperty('--y',ch/100+'px');
  if(phase!=='menu')sizeBoards();
+ if(running?.intro)fitCue();
 }
 function reversed(){
  if(relay.role)return !!relay.flipped;
@@ -193,8 +194,60 @@ function refreshClues(g){
  const tip=timedTip(g);
  $('clue').textContent=tip;
  $('shout').style.fontSize=`calc(${Math.min(53,715/g.call.length)}*var(--s))`;
- $('clue').style.fontSize=`calc(${Math.min(30,570/tip.length)}*var(--s))`;
+ // Reserve room for the glove, gap and buttons even in portrait. The same
+ // line must fit before and after the large instruction lands in the header.
+ $('clue').style.fontSize=`min(calc(30*var(--s)),calc((74.5*var(--x) - 69*var(--s))/${Math.max(1,tip.length)}))`;
  if(running?.g)announcer.textContent=g.call+'，'+tip;
+}
+// Drive both panels from the existing pre-round clock. A pause or a handoff
+// freezes the same frame, and an early tap can still start play immediately.
+const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+function cueEase(t,from,to){
+ const n=clamp((t-from)/(to-from));
+ return n*n*(3-2*n)
+}
+function cueProgress(time,duration){
+ return prefs.mild||reduceMotion.matches?0:clamp(time/duration)
+}
+function cueShout(el,t){
+ const zoom=1+.34*(1-cueEase(t,.2,.88));
+ el.style.setProperty('--zoom',zoom)
+}
+function fitCue(){
+ const r=running,veil=$('cue'),card=veil?.firstElementChild;
+ if(!r||!card)return;
+ const hint=$('clue').parentElement;
+ // Read untransformed sizes only when a round starts or the viewport changes.
+ const w=overlay.clientWidth,h=overlay.clientHeight,u=Math.min(w/800,h/640);
+ const titleScale=Math.min(1.56,.9*w/(card.offsetWidth+.08*card.offsetHeight));
+ const hintScale=Math.min(1.96,.925*w/(hint.offsetWidth+42*u));
+ r.intro={veil,card,hint,shout:$('shout'),titleScale,hintScale,
+    dx:w*.46-hint.offsetWidth/2,dy:h*.5+81*u};
+ paintCue(r)
+}
+function paintCue(r){
+ const intro=r.intro;if(!intro)return;
+ const {veil,card,hint,shout,titleScale,hintScale,dx,dy}=intro;
+ const t=cueProgress(r.time,r.cue),travel=1-cueEase(t,.57,.95);
+ // Hold the large instruction for reading, then land the same text in the HUD.
+ const size=1+(hintScale-1)*(.18*(1-cueEase(t,.22,.59))+.82*travel);
+ hint.style.transform='translate('+dx*travel+'px,'+dy*travel+'px) scale('+size+')';
+ hint.style.setProperty('--backing',1-cueEase(t,.815,.96));
+ card.style.transform='rotate(-4deg) scale('+lerp(titleScale,1,cueEase(t,.2,.63))+')';
+ card.style.opacity=1-cueEase(t,.51,.66);
+ veil.style.opacity=1-cueEase(t,.55,.87);
+ cueShout(shout,t)
+}
+function clearCue(){
+ const view=running.intro;
+ if(view){
+   view.hint.style.removeProperty('transform');
+   view.hint.style.removeProperty('--backing');
+   view.shout.style.removeProperty('--zoom');
+   view.veil.style.removeProperty('opacity');
+   running.intro=null
+ }
+ $('cue').innerHTML=''
 }
 function enterRound(){
  dropTouch();const r=running,d=roundShow(r),infinite=r.type==='quick';phase='cue';r.time=0;
@@ -212,6 +265,7 @@ function enterRound(){
 }
 function mountRound(faster=false){
  const r=running,g=r.g,d=g.d,infinite=r.type==='quick';
+ r.faster=faster;
  const lone=r.type==='solo'||r.type==='boss';
  let step=infinite?(d.boss?'BOSS · ':'∞　')+'第 '+(r.index+1)+' 关':d.boss?'BOSS':(lone?'#'+number(d.id+1,3):number(r.index+1)+' / '+number(r.list.length-Number(r.list[r.list.length-1].boss)));
  const tag=story(d)[0];
@@ -219,24 +273,24 @@ function mountRound(faster=false){
  <span class="tag dark">${CH(g.ch)}　${tag}</span><span class="tag${d.boss?' cherry':''}">${step}</span>
  ${lone||r.type==='try'||r.type==='review'?`<span class="tag">${stateLabels[r.type]}</span>`:`<div class="lives" id="lives">${hearts(r.lives)}</div>`}</div>
  <div class="shout" id="shout"></div>`);
- fill(overlay,`<div class="hudTop">
+ const title=d.boss?'BOSS 来袭 · '+channels[g.ch][1]+(infinite?'　'+r.pace.toFixed(2)+'×':''):faster?'加速！ '+r.pace.toFixed(2)+'×　'+g.title:g.title;
+ fill(overlay,`<div id="cue" class="announce"><div class="call ${d.boss?'cherry':'sun'}"><small>${title}</small>${g.call}</div></div>
+ <div class="hudTop">
  <div class="hint">${art(137)}<b id="clue"></b></div>
  <div class="flex g12">${soundKey()}${disc('pause','pause','暂停')}</div></div>
  <div class="hudBottom">
  <span class="tag touchLabel${infinite?' surge':''}" style="--charge:${Math.min(1,Math.max(0,r.pace-1))}">${ic('bolt')}<span class="num" id="pace">${r.pace.toFixed(2)}×</span></span>
  <div class="meter"><div id="timeFill"></div></div><span id="timeLeft" class="num"></span>
  </div>
- <div id="cue" class="announce"><div class="call ${d.boss?'cherry':'sun'}"><small>${d.boss?'BOSS 来袭'+(infinite?'　'+r.pace.toFixed(2)+'×':''):faster?'加速！ '+r.pace.toFixed(2)+'×　'+g.title:g.title}</small>${g.call}</div>
- <span class="tag dark">${d.boss?channels[g.ch][1]:timedTip(g)}</span></div>
  <div id="result" class="announce"></div>`);
  r.fill=$('timeFill');r.clock=$('timeLeft');r.lastTick=10;
  refreshClues(g);makeScenery();updateTime();
- if(phase!=='cue')$('cue').innerHTML='';
+ if(phase==='cue')fitCue();else clearCue();
  if(phase==='reveal')mountResult();
  renderNow()
 }
 function beginPlay(){
- phase='play';running.time=0;$('cue').innerHTML='';relay.record?.([0,running.g.age]);running.g.game.start?.()
+ phase='play';running.time=0;clearCue();relay.record?.([0,running.g.age]);running.g.game.start?.()
 }
 function updateTime(){
  const r=running,g=r.g;const t=Math.max(0,g.dur-g.t),ratio=clamp(t/g.dur);
@@ -272,7 +326,7 @@ function advance(dt){
  let r=running;if(!r||phase==='paused'||phase==='menu')return;
  const g=r.g;r.time+=dt;g.age+=dt;
  if(g.bits.length)g.bits=g.bits.filter(p=>g.age-p.t<p.d);
- if(phase==='cue'){if(r.time>=r.cue)beginPlay();return}
+ if(phase==='cue'){if(r.time>=r.cue)beginPlay();else paintCue(r);return}
  if(phase==='reveal'){
    if(r.time>=r.revealTime){
       if(r.lives<=0||r.type!=='quick'&&r.index>=r.list.length-1){wrapUp();return}

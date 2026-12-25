@@ -132,8 +132,19 @@ async function exercise(base,browser){
     await shot(display,'rejoined');await tap('resume');await display.waitForSelector('#linkPause',{state:'hidden'});
     await tap('pause');await tap('quit');await tap('home');
     await display.waitForSelector('.posterLogo');await shot(display,'returned');
-    await tap('quick');await tap('pause');await handOver(controller,display,true);
-    await handOver(display,controller,true);await tap('resume');await ready();
+    // Pause the opening cue and confirm that it transfers at the same size.
+    await tap('quick');await tap('pause');
+    const readHint=p=>p.locator('.hint').evaluate(el=>[el.textContent,el.style.transform]);
+    const frozen=await readHint(controller);
+    assert(frozen[1].includes('scale('));
+    await handOver(controller,display,true);
+    assert.deepEqual(await readHint(display),frozen);
+    await handOver(display,controller,true);
+    assert.deepEqual(await readHint(controller),frozen);
+    await display.waitForFunction(()=>Number(document.getElementById('shout')?.style.getPropertyValue('--zoom'))>1);
+    await tap('resume');await ready();
+    assert.equal((await readHint(controller))[1],'');
+    await display.waitForFunction(()=>document.getElementById('shout')?.style.getPropertyValue('--zoom')==='');
     await tap('pause');await handOver(controller,display,true);
     assert.equal(await display.locator('#pace').textContent(),'1.00×');
     await css(display,'resume').tap();await controller.waitForSelector('#linkPause',{state:'hidden'});

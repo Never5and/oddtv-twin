@@ -27,7 +27,7 @@ const probe=`window.fitQA=(gap,full,swap)=>{
  updateNumber(-1);updateNumber(1);check('number-miss');
  const n=full?12:1;
  for(let c=0;c<n;c++)for(let k=0;k<5;k++){where.folder=c;where.row=k;where.filter=0;library();record.books++;check('lib-'+c+'-'+k)}
- startRun('channel',9);cancelAnimationFrame(frameId);check('game');
+ startRun('channel',9);cancelAnimationFrame(frameId);check('intro');beginPlay();check('game');
  const max=episodes.concat(bosses).sort((a,b)=>b.tip.length-a.tip.length)[0];
  for(let g of (full?episodes.concat(bosses):[max])){
    refreshClues(g);record.clues++;

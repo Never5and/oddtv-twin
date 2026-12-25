@@ -79,7 +79,7 @@
     const r=running,g=r.g;
     const hudTags=Array.from(hud.querySelectorAll('.tag')).map(el=>el.textContent);
     return {type:'play',id:g.id,turn:client+'-'+batch,seed:r.seed,mild:prefs.mild,offset:sent,tape:log.slice(sent),
-      tags:hudTags,lives:r.lives,speed:r.speed,call:$('shout').textContent,clock:r.time,age:g.age,
+      tags:hudTags,lives:r.lives,speed:r.speed,call:$('shout').textContent,clock:r.time,cue:r.cue,age:g.age,
       state:phase==='paused'?pausedFrom:phase,paused:phase==='paused',won:r.won===true,revealTime:r.revealTime}
  }
  const fields=['index','combo','clears','points','chain','defeated','openingBest','openingDepth','tune','cue','base'];
@@ -87,7 +87,7 @@
    const data={page,where,profile:profile()};
    if(running){
       const r=running;
-      data.run={offset:mixer.position(),type:r.type,back:r.back,key:r.key,list:r.list.map(d=>d.id),draw:r.draw,bad:r.bad,note:r.note};
+      data.run={offset:mixer.position(),faster:r.faster,type:r.type,back:r.back,key:r.key,list:r.list.map(d=>d.id),draw:r.draw,bad:r.bad,note:r.note};
       for(const name of fields)data.run[name]=r[name]
    }
    return data
@@ -133,6 +133,9 @@
    if($('shout').textContent!==s.call){
      $('shout').textContent=safe(s.call);$('shout').style.fontSize='calc('+Math.min(53,715/Math.max(1,s.call.length))+'*var(--s))'
    }
+   const label=$('shout');
+   if(phase==='cue')cueShout(label,cueProgress(s.clock,s.cue||1));
+   else if(label.style.getPropertyValue('--zoom'))label.style.removeProperty('--zoom');
    if(r.lives!==s.lives&&$('lives')){r.lives=s.lives;$('lives').innerHTML=hearts(r.lives)}
    renderNow()
  }
@@ -173,7 +176,7 @@
        for(const name of fields)r[name]=a[name];
        Object.assign(r,clockScale(r.type,r.base,r.index,r.g.d));
        batch++;sent=0;log=frame.tape.slice();
-       mountRound();pauseGame(false);mixer.seek(a.offset)
+       mountRound(a.faster===true);pauseGame(false);mixer.seek(a.offset)
     }finally{recovering=relay.silent=false}
  }
  function change(result){
