@@ -60,7 +60,7 @@ function stampDeco(){
 function poster(){
  return `<div class="burst">${corner()}${stampDeco()}
  ${art('hero','mascot','呱呱台长和怪事电视台的伙伴们')}${art('logo','posterLogo','怪事TV')}
- <div class="ribbon flex">${ic('star')}<strong class="num">300</strong>个小游戏<i></i><strong class="num">12</strong>场 BOSS 战${ic('star')}</div></div>`
+ <div class="ribbon flex">${ic('star')}本台信号由<strong>青蛙现炒</strong>${ic('star')}</div></div>`
 }
 function home(){
  const n=clearedCount();

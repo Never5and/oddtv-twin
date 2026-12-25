@@ -63,11 +63,10 @@ button .poke{transition:transform .16s}
 .signal{position:absolute;right:5%;top:calc(4 * var(--y));display:flex;align-items:center;gap:calc(10*var(--s));height:calc(38*var(--s));font-size:calc(21*var(--s));letter-spacing:.12em}
 .signal i{display:inline-block;width:calc(7*var(--s));height:var(--h);background:currentColor;border-radius:1em;margin-left:calc(-5*var(--s));transform:skew(-7deg)}
 .mascot{position:absolute;top:48%;left:50%;width:min(91%,calc(96*var(--y)));transform:translate(-50%,-60%);animation:float 3.4s ease-in-out infinite;transform-origin:50% 60%;filter:drop-shadow(0 calc(7*var(--s)) 0 #a72b2a3a)}
-.posterLogo{position:absolute;width:min(87%,calc(88*var(--y)));top:72%;left:50%;transform:translate(-50%,-50%) rotate(-6deg);filter:drop-shadow(calc(-4*var(--s)) calc(7*var(--s)) 0 var(--ink))}
-.ribbon{position:absolute;bottom:calc(5.1 * var(--y));left:50%;transform:translateX(-50%) rotate(-1.5deg);background:var(--ink);color:white;font-size:calc(25 * var(--s));font-weight:900;padding:.25em 1em;white-space:nowrap;line-height:1.2;gap:.45em;border-radius:.35em;box-shadow:0 .16em 0 #c57c26}
-.ribbon strong{font-size:1.26em;color:var(--gold);letter-spacing:.045em}
+.posterLogo{position:absolute;width:min(87%,calc(88*var(--y)));top:clamp(66.5%,calc(90% - 21*var(--x)),72%);left:50%;transform:translate(-50%,-50%) rotate(-6deg);filter:drop-shadow(calc(-4*var(--s)) calc(7*var(--s)) 0 var(--ink))}
+.ribbon{position:absolute;bottom:calc(5.1 * var(--y));left:50%;transform:translateX(-50%) rotate(-1.5deg);background:var(--ink);color:white;font-size:calc(28 * var(--s));font-weight:900;letter-spacing:.05em;padding:.21em .95em;white-space:nowrap;line-height:1.2;gap:.4em;border-radius:.35em;box-shadow:0 .16em 0 #c57c26}
+.ribbon strong{font-size:1.2em;font-weight:900;color:var(--gold)}
 .ribbon svg{fill:var(--gold);width:.91em;height:.91em;stroke:none}
-.ribbon i{width:.24em;height:.24em;background:white;transform:rotate(45deg);margin:0 .2em}
 .posterDeco{position:absolute;transform:rotate(var(--r));font-size:calc(var(--s)*var(--sz));color:var(--ink);z-index:0}
 .posterDeco svg{fill:var(--f,#ff5947);stroke:var(--ink);stroke-width:1.65}
 @keyframes float{0%,100%{transform:translate(-50%,-60%) rotate(-1.8deg)}50%{transform:translate(-50%,-62%) rotate(.5deg)}}
