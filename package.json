@@ -1,0 +1,20 @@
+{
+  "name": "oddtv-twin",
+  "version": "1.2.0",
+  "private": true,
+  "description": "怪事 TV · 双屏闪玩秀",
+  "engines": { "node": ">=20.9.0" },
+  "scripts": {
+    "catalog": "node index.cjs",
+    "art": "node build.cjs --assets",
+    "test:endless": "node build.cjs --dev && node tests/circuit.cjs && node tests/seasons.cjs && node tests/tempo.cjs",
+    "test:lan": "node build.cjs && node build.cjs --dev && node tests/link.cjs && node tests/replay.cjs",
+    "poster": "node build.cjs --dev && node tests/poster.cjs",
+    "build": "node build.cjs",
+    "dev": "node build.cjs --dev",
+    "test": "node tests/solve.cjs && node tests/circuit.cjs && node build.cjs --dev && node tests/seasons.cjs && node tests/tempo.cjs && node tests/layout.cjs && node tests/play.cjs",
+    "test:release": "node build.cjs && node tests/play.cjs release",
+    "test:visual": "node build.cjs --dev && node tests/screens.cjs && node tests/screens.cjs boss"
+  },
+  "devDependencies": { "sharp": "0.35.6", "playwright": "1.62.1" }
+}

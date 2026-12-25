@@ -1,0 +1,34 @@
+const fs=require('node:fs'),path=require('node:path');
+const {root,out,target}=require('./env.cjs');
+process.chdir(root);
+const read=p=>fs.readFileSync(p,'utf8').replace(/^\uFEFF/,'');
+async function build(){
+  fs.mkdirSync(out,{recursive:true});
+  if(!fs.existsSync('qa/art.json')||process.argv.includes('--assets'))await require('./pack.cjs')();
+  const art=read('qa/art.json');
+  const sounds=Object.fromEntries(['tape','fx','kitchen','reef','orbit','cheer'].map(n=>[n,fs.readFileSync('assets/'+n+'.mp3').toString('base64')]));
+  const pieces=['catalog','draw','sound','mechanics','touch','arcade','games','stunts','features','boss','encore','rush','ui','app','start'];
+  const dev=path.resolve(out)===path.resolve(root,'qa');
+  function readPart(name){
+    const text=read('src/'+name+'.js');
+    // Test controllers are declared as one property per line. They don't ship to players.
+    if(dev)return text;
+    return text.replace(/^([ \t]*)probe:\(\)=>.*?,(?=left:|[ \t]*$)/gm,'$1')
+               .replace(',check:()=>[ac?.state,track,Object.keys(buf),tempo,theme?.playbackRate.value,held]','');
+  }
+  const data=pieces.slice(0,pieces.indexOf('ui')).map(readPart).join('\n;');
+  if(!dev&&/\bprobe\b/.test(data))throw Error('Unexpected test hook in game');
+  const spec=new Function('ART','AUDIO',data+'\nreturn {episodes,bosses,modes};')({},{});
+  const rows=spec.episodes.concat(spec.bosses);
+  if(spec.episodes.length!==300||spec.bosses.length!==12||rows.some((e,i)=>!e||e.id!==i||!spec.modes[e.mode])||
+     new Set(rows.map(e=>e.title)).size!==312)throw Error('Check game numbering and rule registration');
+  const code=pieces.map(name=>'\n// '+name+'\n'+readPart(name)).join('\n');
+  new Function('ART','AUDIO',code);
+  const html=read('src/frame.html')
+      .replace('/* STYLE */',()=>read('src/skin.css'))
+      .replace('/* ASSETS */',()=>'const ART='+art+', AUDIO='+JSON.stringify(sounds)+';')
+      .replace('/* CODE */',()=>code);
+  fs.writeFileSync(target,html);
+  console.log(path.basename(target),(Buffer.byteLength(html)/1048576).toFixed(2)+' MiB');
+}
+build().catch(e=>{console.error(e);process.exitCode=1});

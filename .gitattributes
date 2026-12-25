@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.png binary
+*.mp3 binary
+*.jpg binary
+*.webp binary
+*.mp4 binary
+/index.html -diff
