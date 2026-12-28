@@ -832,6 +832,43 @@ function propTray(d,x,y,w,h){
    }
  }
 }
+// The needle on the cooker follows the exact same pressure as the touch gauge.
+function riceCooker(f,time,open,ready,goal=.58,tolerance=.111){
+ const red='#e54c49',body='#f98558',steel='#d3e2ef';
+ const x=400+(1-open)*sin(time*32)*f*3.6;
+ const lid=153-64*open;
+ oval(400,325,217,25,'#231a3b41',null);
+ for(let s of [-1,1]){
+   box(x+160*s,201,116,47,'#524567',K,8,16);
+   box(x+101*s,317,57,37,'#524567',K,7,12)
+ }
+ box(x,233,333,172,body,K,9,53);
+ box(x,232,298,137,red,K,4,47);
+ oval(x,153,164,30,steel,K,8);oval(x,154,145,17,K,null);
+ local(x+open*178,lid,-.24*open,()=>{
+   box(0,-40,106,49,'#554968',K,8,15);
+   oval(0,-14,155,36,steel,K,8);
+   box(0,-4,358,29,'#f1f3f8',K,7,12);
+   box(-109,-46,27,52,'#554968',K,6,9);
+   circ(-109,-69,19,ready?G:Y,K,5);
+   if(open<.4)for(let j=0;j<3;j++){
+     const r=cycle(time*1.85+j/3,1);
+     fade(clamp(1.9*f)*(1-r),()=>circ(-110-64*r,-79-52*r,13+19*r,'#ffffffeb',K,3))
+   }
+ });
+ circ(x,244,73,'#fff6d5',K,8);
+ const a=v=>PI*(1.16*v-.58)-PI/2;
+ arc(x,244,54,a(0),a(1),'#d2bbab',13);
+ arc(x,244,54,a(goal-tolerance),a(goal+tolerance),G,16);
+ line(x,244,x+56*cos(a(f)),244+56*sin(a(f)),K,9);
+ circ(x,244,10,ready?G:Y,K,4);
+ if(!open){
+    for(let j of [-1,1])circ(x+j*113,245,17,ready?G:'#fff8da',K,6);
+ }else{
+    sprite(2,167,153,209*open,-.12);
+    sparks(152,151,121,time,6)
+ }
+}
 
 
 // sound
@@ -1223,7 +1260,7 @@ addMode('memory',9,g=>{
 addMode('pose pattern',6.2,g=>{
  const {a,b,c,mode,v}=g,opts=g.mix([a,b,c]),pts=rowPos(3),seq=v===1?[a,a,b,a,a,b]:v===2?[b,a,c,b,a,c]:[a,b,a,b,a,b];
  const gap=mode==='pose'?g.any([1,2,3,4]):5,key=seq[gap];
- g.prop=key;
+ g.prop=key;g.sequence=seq;
  return {
    
    left(){
@@ -1268,6 +1305,7 @@ addMode('numsort countdown calendar',7.5,g=>{
  const n=g.v===2?6:g.v===1?5:4,desc=g.mode==='countdown',nums=g.mix(ix(n,i=>i+1)),pts=n===5?[[180,108],[400,108],[620,108],[272,314],[530,314]]:gridPos(n,n===4?2:3,n===4?581:720,405);
  if(g.mode==='calendar')nums.splice(0,n,...g.mix([2,4,6,8,10,12].slice(0,n)));
  const order=[...nums].sort((a,b)=>desc?b-a:a-b);let j=0;
+ g.tickets=order;
  return {
   
   left(){sprite(g.a,262,221,256,.13*sin(g.t*3));chip(desc?'从大到小':'从小到大',554,99,244);word(String(order[j]||0),550,229,127,Y);counter(j,n,540,373)},
@@ -1347,6 +1385,7 @@ addMode('dial code tune',8.5,g=>{
  let target=g.id===168?g.mix([0,2,4]):ix(n,i=>Math.floor(g.rand()*(type==='tune'?5:3)));
  let now=target.map(t=>type==='tune'?cycle(t+g.any([1,2,3]),5):(t+g.any([1,2]))%3);
  const ids=[g.a,g.b,g.c];
+ if(type==='dial')g.sequence=target.map(i=>ids[i]);
  const bad=()=>now.findIndex((v,i)=>v!==target[i]);
  function draw(left){
     if(type==='code'){
@@ -1474,12 +1513,13 @@ addMode('hold fuse release pressure',5.4,g=>{
   left(){
     if(mode==='hold'){sprite(b,400,271,228);sprite(a,400,65+196*f,165,TAU*f);sparks(400,238,160,g.t)}
     else if(mode==='fuse'){sprite(a,400,198,197+95*f,sin(g.t*10)*.03*f);for(let j of [-1,1])sprite(b,400+j*(277-170*f),185,148,.2*j);if(armed)sparks(400,184,191,g.t*2)}
+    else if(g.id===16)riceCooker(f,g.t,0,just(),goal,limit);
     else{let y=193;oval(399,336,245,24,'#1e192239',null);sprite(a,400,y,140+161*f,.15*sin(g.t*4));sprite(b,175-27*f,210,128);sprite(c,618+27*f,218,126)}
     gauge(398,543)
   },
   right(){
     if(plain)padBig(g,c,armed?'按住！':'按住不松',T,f);
-    else{let ok=just();card(400,150,487,196,ok?G:Y,armed);sprite(g.id===43?11:g.id===16?1:a,258,151,126);label(ok?'松手！':g.id===43?'按住送纸':g.id===16?'按住加压':'按住蓄力',468,155,49);gauge(331,610)}
+    else{let ok=just();card(400,150,487,196,ok?G:Y,armed);sprite(g.id===43?11:a,258,151,126);label(ok?'松手！':g.id===43?'按住送纸':g.id===16?'按住加压':'按住蓄力',468,155,49);gauge(331,610)}
   },
   down(){armed=true;sfx('soft')},
   tick(dt){
@@ -1532,6 +1572,7 @@ addMode('stamp snap align blink freeze',6.3,g=>{
 });
 addMode('altern duel paddle',5.8,g=>{
  const {mode,a,b,c,v}=g,seq=mode==='altern'?ix(v||7,i=>i%2):mode==='paddle'?[0,0,1,1,0,1]:g.mix([0,1,1,0,0]);
+ if(mode==='duel')g.sequence=seq.map(i=>i?b:a);
  let j=0;const left=()=>seq[j]===0;
  return {
   
@@ -1727,6 +1768,7 @@ addMode('deliver feed dodgeDrag matchdrag moving magnet',6.3,g=>{
 });
 addMode('bucket sort conveyor',7.6,g=>{
  const {a,b,c,mode}=g,n=mode==='sort'?5:4,seq=g.mix([a,b,b,a,c].slice(0,n)),boxes=mode==='sort'?[a,b,c]:[a,b],pts=rowPos(boxes.length,339,676);
+ g.packed=boxes.map(icon=>[icon,seq.filter(v=>v===icon).length]);
  let j=0,grab=false,x0=400,y0=97,mx=x0,my=y0;
  const where=()=>boxes.indexOf(seq[j]);function drop(x,y){
     if(!grab)return;
@@ -2451,7 +2493,7 @@ catchavoid|煎锅接虾|只接鲜虾！|左右拖锅接三只虾，避开辣椒|
 ghostTable|闹鬼饭桌|数清鸡腿！|只数经过的鸡腿，跑完再报数|9 8 6 2|幽灵要数清溜走的鸡腿|12 91 tally 9|幽灵一个鸡腿都没漏。
 uncover|饭里有戏|扒开米饭！|在米饭上来回抹，救出碗底的客人|73 2 137 0|饭碗底下传来呱呱声|12 2 save 73|青蛙决定改泡温泉。
 chop|一根分三份|切成三段！|沿两条虚线各划一刀|8 0 1 0|三位客人只点了一根萝卜|0 1 slice 8|三桌都收到了自己的那截。
-release|高压饭锅|趁绿泄压！|按住加压，进绿区时松手放气|2 1 51 1|饭锅的压力表要爆了|0 1 cook 2|保住了白饭，也保住了屋顶。
+release|高压饭锅|趁绿放气！|按住加压，进绿区时松手放气|2 1 51 1|白饭只肯在绿区开锅|0 1 cook 2|白饭熟了，屋顶也还在。
 bucket|分锅吃饭|分开备菜！|把食材拖到下方标着同类的锅里|5 7 1|番茄和虾订了两口锅|0 1 sort 5|这回谁也没串味。
 trace|面条认路|一笔送到嘴！|从 1 起按序连点，把长面送到嘴边|4 97 3 1|大嘴的长寿面不能断|12 97 eat 4|长寿面一路没断，嘴先累了。
 noodle|面条拔河|左右开吸！|左右交替点筷子，把长面吸完|4 97 3|面条比餐厅还长|12 97 eat 4|最后一口面从隔壁街滑了过来。
@@ -2692,7 +2734,7 @@ shadow|梦中怪客|认出黑影！|对照剪影，找出闯进梦里的访客|9
 fixDream|错位噩梦|拼回脑子！|拖动两个碎片互换位置，拼回完整大脑|99 94 96 0|噩梦把大脑拆成了四块|21 96 fix 99|大脑左右两边重新聊上了。
 sleepMask|被窝引力|挂好眼罩！|把两端挂钩分别拖到两颗星星上|96 94 92 1|眼罩两边的挂钩脱落了|9 94 sleep 96|眼罩挂稳，星光进不来了。
 sleep|千万别醒|不要戳！|忍住别点，等枕头自己睡着|94 92 96 0|枕头快睡着了怕人碰|9 92 sleep 92|枕头偷偷打了个哈欠。
-rescue|闹钟清零|关掉闹钟！|先按住眼罩，绿灯亮时松手|15 92 96 1|闹钟要在深夜提前响铃|9 15 sleep 92|闹钟被哄睡，病房恢复安静。
+rescue|闹钟清零|给闹钟戴眼罩！|先按住眼罩，闹钟亮绿时松手|15 92 96 1|半夜闹钟又想提前开嗓|9 15 sleep 92|闹钟被哄睡，病房恢复安静。
 reverse|镜中怪笑|揪出反嘴！|对照样图，点左右翻转的那张嘴|97 98 94 2|梦里的笑脸有一张翻面了|21 94 mirror 97|笑声终于从正确的方向传来。
 float|幽灵穿墙|追上枕头！|轻点让幽灵上浮，在绿带累计两秒|91 92 45 0|幽灵找不到回梦里的高度|9 92 pair 91|幽灵搭上了回梦的枕头。
 pulse|两颗心|同步心跳！|两颗心跳到一样大时点一下，共两次|98 99 94 2|两颗心跳得不在一个拍上|9 98 pair 98|两颗心共用了一份节拍。
@@ -3759,6 +3801,7 @@ addMode('mailbox',7.3,g=>{
 });
 addMode('fileDrop',8.8,g=>{
  const ids=g.mix([12,14,17]),seq=g.mix([12,14,17,12]),bins=[173,400,627];
+ g.packed=ids.map(icon=>[icon,seq.filter(v=>v===icon).length]);
  let n=0,t0=0,drop=-1,impactX=0;
  const x=()=>drop>=0?impactX:400-281*cos((g.t-t0)*3.56),aim=()=>bins[ids.indexOf(seq[Math.min(n,3)])];
  const ready=()=>drop<0&&abs(x()-aim())<84;
@@ -4260,6 +4303,7 @@ addMode('drain',7.6,g=>{
 // CH.07
 addMode('pyramid',8.6,g=>{
  const order=g.mix([1,2,3]),choices=g.mix([1,2,3]),top=rowPos(3,96,698),bot=rowPos(3,321,698);
+ g.packed=order.map(n=>[68,n]);
  let drag=-1,x=0,y=0,done=[];
  function pins(n,u,v,col){
     card(u,v,188,146,col);for(let i=0;i<n;i++)sprite(68,u+(i-(n-1)/2)*51,v,91)
@@ -5632,6 +5676,7 @@ function endingShot(g,r){
     break
  }
  case 'cook':{
+    if(id===16){riceCooker(.58,t,clamp(t*3),true);break}
     if(id===3){
        halo();pop(403,230,269,4);
        const amount=g.total||4;
@@ -5797,14 +5842,36 @@ function endingShot(g,r){
     sparks(400,215,263,t*2);break
  }
  case 'sort':{
-    const contents=({17:[5,7],42:[14,14,14],122:[42,48],137:[59,59,59],140:[54,54,53],156:[68,68,68],
-       194:[74,75],272:[102,101],278:[31,31,31],290:[31,31,31]})[id]||g.sequence||[g.a,g.b,g.c];
+    if(g.tickets){
+       const cols=g.tickets.length===4?2:3;
+       gridPos(g.tickets.length,cols,cols*221,371).forEach(([x,y],i)=>{
+          if(g.tickets.length===5&&i>=3)x+=110;
+          const u=y-32*(1-clamp(t*5-i*.35));
+          card(x,u,198,162,W);
+          sprite(g.ch===11?31:prop,x,u-21,100);
+          chip((g.ch===11?'CH.':'#')+g.tickets[i],x,u+49,140,30);
+          if(t*5>i*.35)check(x+71,u-50,23)
+       });
+       break
+    }
+    if(g.packed){
+       rowPos(g.packed.length,215,697).forEach(([x],i)=>{
+          const [icon,count]=g.packed[i],y=213-45*(1-clamp(t*5-i*.5));
+          card(x,y,206,274,W);
+          for(let j=0;j<count;j++){
+            const shift=(j-(count-1)/2)*Math.min(82,165/count);
+            sprite(icon,x+shift,y-30+13*(j%2),count===1?159:count===2?109:87,shift*.0014)
+          }
+          chip('× '+count,x,y+85,135,38);check(x+72,y-111,29)
+       });
+       break
+    }
+    const contents=g.sequence||[g.a,g.b,g.c];
     const size=Math.min(201,697/contents.length-16);
     rowPos(contents.length,210,706).forEach(([x],i)=>{
        const y=222-137*(1-clamp(t*5-i*.42));
        card(x,y,size,size*1.17,W);sprite(contents[i],x,y-14,size*.85);
-       if([42,137,278,290].includes(id))chip((id===290?'CH.':'#')+(1+i)*(id===290?2:1),x,y+size*.4,116);
-       else got(x+size*.26,y+size*.37)
+       if(q>.79)local(x+size*.26,y+size*.37,.1,()=>check(0,0,Math.min(48,size*.23)))
     });
     break
  }
@@ -5846,10 +5913,10 @@ function endingShot(g,r){
     break
  }
  case 'sleep':{
-    const hero=({25:15,94:31,181:75,228:94,229:92,230:92,235:94,244:92,245:91,246:92,309:129})[id]??prop;
+    const hero=({25:15,94:31,181:75,228:94,229:92,230:15,235:94,244:92,245:91,246:92,309:129})[id]??prop;
     if(hero!==92)sprite(92,415,302,291,-.13);
     sprite(hero,400,hero===92?227:189,hero===92?296:217,.07*hover);
-    if([228,235,246,309].includes(id))sprite(96,398,hero===92?218:181,189,-.08);
+    if([228,230,235,246,309].includes(id))sprite(96,398,hero===92?218:181,189,-.08);
     for(let j=0;j<3;j++){
        let k=cycle(t+j/3,1);
        fade(1-k,()=>word('Z',491+172*k,189-151*k,42+43*k,Y))

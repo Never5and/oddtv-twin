@@ -21,6 +21,15 @@ for(const d of all){
   }
   for(let i=0;i<32;i++){
     const g=makeGame(d,i*1358687,()=>{});
+    if(['numsort','calendar','countdown'].includes(g.mode)){
+      const n=4+d.v,step=g.mode==='calendar'?2:1;
+      assert.deepEqual(Array.from(g.tickets),Array.from({length:n},(_,i)=>step*(g.mode==='countdown'?n-i:i+1)))
+    }
+    if(['fileDrop','sort','bucket','pyramid'].includes(g.mode)){
+      assert.equal(g.packed.reduce((s,[id,n])=>s+n,0),g.mode==='pyramid'?6:g.mode==='sort'?5:4);
+      assert(g.packed.every(([id,n])=>n>0&&nouns[id]))
+    }
+    if(g.mode==='dial')assert.equal(g.sequence.length,3);
     if(d.mode==='vote'){
       vote.add(g.prop);
       assert.notEqual(g.ballots[0],g.ballots[1]);assert.equal(g.prop,g.ballots[0]>g.ballots[1]?86:88)

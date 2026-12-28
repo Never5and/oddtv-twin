@@ -304,6 +304,7 @@ addMode('mailbox',7.3,g=>{
 });
 addMode('fileDrop',8.8,g=>{
  const ids=g.mix([12,14,17]),seq=g.mix([12,14,17,12]),bins=[173,400,627];
+ g.packed=ids.map(icon=>[icon,seq.filter(v=>v===icon).length]);
  let n=0,t0=0,drop=-1,impactX=0;
  const x=()=>drop>=0?impactX:400-281*cos((g.t-t0)*3.56),aim=()=>bins[ids.indexOf(seq[Math.min(n,3)])];
  const ready=()=>drop<0&&abs(x()-aim())<84;
@@ -805,6 +806,7 @@ addMode('drain',7.6,g=>{
 // CH.07
 addMode('pyramid',8.6,g=>{
  const order=g.mix([1,2,3]),choices=g.mix([1,2,3]),top=rowPos(3,96,698),bot=rowPos(3,321,698);
+ g.packed=order.map(n=>[68,n]);
  let drag=-1,x=0,y=0,done=[];
  function pins(n,u,v,col){
     card(u,v,188,146,col);for(let i=0;i<n;i++)sprite(68,u+(i-(n-1)/2)*51,v,91)

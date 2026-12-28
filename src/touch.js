@@ -72,12 +72,13 @@ addMode('hold fuse release pressure',5.4,g=>{
   left(){
     if(mode==='hold'){sprite(b,400,271,228);sprite(a,400,65+196*f,165,TAU*f);sparks(400,238,160,g.t)}
     else if(mode==='fuse'){sprite(a,400,198,197+95*f,sin(g.t*10)*.03*f);for(let j of [-1,1])sprite(b,400+j*(277-170*f),185,148,.2*j);if(armed)sparks(400,184,191,g.t*2)}
+    else if(g.id===16)riceCooker(f,g.t,0,just(),goal,limit);
     else{let y=193;oval(399,336,245,24,'#1e192239',null);sprite(a,400,y,140+161*f,.15*sin(g.t*4));sprite(b,175-27*f,210,128);sprite(c,618+27*f,218,126)}
     gauge(398,543)
   },
   right(){
     if(plain)padBig(g,c,armed?'按住！':'按住不松',T,f);
-    else{let ok=just();card(400,150,487,196,ok?G:Y,armed);sprite(g.id===43?11:g.id===16?1:a,258,151,126);label(ok?'松手！':g.id===43?'按住送纸':g.id===16?'按住加压':'按住蓄力',468,155,49);gauge(331,610)}
+    else{let ok=just();card(400,150,487,196,ok?G:Y,armed);sprite(g.id===43?11:a,258,151,126);label(ok?'松手！':g.id===43?'按住送纸':g.id===16?'按住加压':'按住蓄力',468,155,49);gauge(331,610)}
   },
   down(){armed=true;sfx('soft')},
   tick(dt){
@@ -130,6 +131,7 @@ addMode('stamp snap align blink freeze',6.3,g=>{
 });
 addMode('altern duel paddle',5.8,g=>{
  const {mode,a,b,c,v}=g,seq=mode==='altern'?ix(v||7,i=>i%2):mode==='paddle'?[0,0,1,1,0,1]:g.mix([0,1,1,0,0]);
+ if(mode==='duel')g.sequence=seq.map(i=>i?b:a);
  let j=0;const left=()=>seq[j]===0;
  return {
   probe:()=>({p:[left()?200:600,223]}),
@@ -325,6 +327,7 @@ addMode('deliver feed dodgeDrag matchdrag moving magnet',6.3,g=>{
 });
 addMode('bucket sort conveyor',7.6,g=>{
  const {a,b,c,mode}=g,n=mode==='sort'?5:4,seq=g.mix([a,b,b,a,c].slice(0,n)),boxes=mode==='sort'?[a,b,c]:[a,b],pts=rowPos(boxes.length,339,676);
+ g.packed=boxes.map(icon=>[icon,seq.filter(v=>v===icon).length]);
  let j=0,grab=false,x0=400,y0=97,mx=x0,my=y0;
  const where=()=>boxes.indexOf(seq[j]);function drop(x,y){
     if(!grab)return;

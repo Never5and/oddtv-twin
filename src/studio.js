@@ -141,3 +141,40 @@ function propTray(d,x,y,w,h){
    }
  }
 }
+// The needle on the cooker follows the exact same pressure as the touch gauge.
+function riceCooker(f,time,open,ready,goal=.58,tolerance=.111){
+ const red='#e54c49',body='#f98558',steel='#d3e2ef';
+ const x=400+(1-open)*sin(time*32)*f*3.6;
+ const lid=153-64*open;
+ oval(400,325,217,25,'#231a3b41',null);
+ for(let s of [-1,1]){
+   box(x+160*s,201,116,47,'#524567',K,8,16);
+   box(x+101*s,317,57,37,'#524567',K,7,12)
+ }
+ box(x,233,333,172,body,K,9,53);
+ box(x,232,298,137,red,K,4,47);
+ oval(x,153,164,30,steel,K,8);oval(x,154,145,17,K,null);
+ local(x+open*178,lid,-.24*open,()=>{
+   box(0,-40,106,49,'#554968',K,8,15);
+   oval(0,-14,155,36,steel,K,8);
+   box(0,-4,358,29,'#f1f3f8',K,7,12);
+   box(-109,-46,27,52,'#554968',K,6,9);
+   circ(-109,-69,19,ready?G:Y,K,5);
+   if(open<.4)for(let j=0;j<3;j++){
+     const r=cycle(time*1.85+j/3,1);
+     fade(clamp(1.9*f)*(1-r),()=>circ(-110-64*r,-79-52*r,13+19*r,'#ffffffeb',K,3))
+   }
+ });
+ circ(x,244,73,'#fff6d5',K,8);
+ const a=v=>PI*(1.16*v-.58)-PI/2;
+ arc(x,244,54,a(0),a(1),'#d2bbab',13);
+ arc(x,244,54,a(goal-tolerance),a(goal+tolerance),G,16);
+ line(x,244,x+56*cos(a(f)),244+56*sin(a(f)),K,9);
+ circ(x,244,10,ready?G:Y,K,4);
+ if(!open){
+    for(let j of [-1,1])circ(x+j*113,245,17,ready?G:'#fff8da',K,6);
+ }else{
+    sprite(2,167,153,209*open,-.12);
+    sparks(152,151,121,time,6)
+ }
+}

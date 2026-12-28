@@ -44,6 +44,7 @@ function endingShot(g,r){
     break
  }
  case 'cook':{
+    if(id===16){riceCooker(.58,t,clamp(t*3),true);break}
     if(id===3){
        halo();pop(403,230,269,4);
        const amount=g.total||4;
@@ -209,14 +210,36 @@ function endingShot(g,r){
     sparks(400,215,263,t*2);break
  }
  case 'sort':{
-    const contents=({17:[5,7],42:[14,14,14],122:[42,48],137:[59,59,59],140:[54,54,53],156:[68,68,68],
-       194:[74,75],272:[102,101],278:[31,31,31],290:[31,31,31]})[id]||g.sequence||[g.a,g.b,g.c];
+    if(g.tickets){
+       const cols=g.tickets.length===4?2:3;
+       gridPos(g.tickets.length,cols,cols*221,371).forEach(([x,y],i)=>{
+          if(g.tickets.length===5&&i>=3)x+=110;
+          const u=y-32*(1-clamp(t*5-i*.35));
+          card(x,u,198,162,W);
+          sprite(g.ch===11?31:prop,x,u-21,100);
+          chip((g.ch===11?'CH.':'#')+g.tickets[i],x,u+49,140,30);
+          if(t*5>i*.35)check(x+71,u-50,23)
+       });
+       break
+    }
+    if(g.packed){
+       rowPos(g.packed.length,215,697).forEach(([x],i)=>{
+          const [icon,count]=g.packed[i],y=213-45*(1-clamp(t*5-i*.5));
+          card(x,y,206,274,W);
+          for(let j=0;j<count;j++){
+            const shift=(j-(count-1)/2)*Math.min(82,165/count);
+            sprite(icon,x+shift,y-30+13*(j%2),count===1?159:count===2?109:87,shift*.0014)
+          }
+          chip('× '+count,x,y+85,135,38);check(x+72,y-111,29)
+       });
+       break
+    }
+    const contents=g.sequence||[g.a,g.b,g.c];
     const size=Math.min(201,697/contents.length-16);
     rowPos(contents.length,210,706).forEach(([x],i)=>{
        const y=222-137*(1-clamp(t*5-i*.42));
        card(x,y,size,size*1.17,W);sprite(contents[i],x,y-14,size*.85);
-       if([42,137,278,290].includes(id))chip((id===290?'CH.':'#')+(1+i)*(id===290?2:1),x,y+size*.4,116);
-       else got(x+size*.26,y+size*.37)
+       if(q>.79)local(x+size*.26,y+size*.37,.1,()=>check(0,0,Math.min(48,size*.23)))
     });
     break
  }
@@ -258,10 +281,10 @@ function endingShot(g,r){
     break
  }
  case 'sleep':{
-    const hero=({25:15,94:31,181:75,228:94,229:92,230:92,235:94,244:92,245:91,246:92,309:129})[id]??prop;
+    const hero=({25:15,94:31,181:75,228:94,229:92,230:15,235:94,244:92,245:91,246:92,309:129})[id]??prop;
     if(hero!==92)sprite(92,415,302,291,-.13);
     sprite(hero,400,hero===92?227:189,hero===92?296:217,.07*hover);
-    if([228,235,246,309].includes(id))sprite(96,398,hero===92?218:181,189,-.08);
+    if([228,230,235,246,309].includes(id))sprite(96,398,hero===92?218:181,189,-.08);
     for(let j=0;j<3;j++){
        let k=cycle(t+j/3,1);
        fade(1-k,()=>word('Z',491+172*k,189-151*k,42+43*k,Y))

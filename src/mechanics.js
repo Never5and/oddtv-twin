@@ -259,7 +259,7 @@ addMode('memory',9,g=>{
 addMode('pose pattern',6.2,g=>{
  const {a,b,c,mode,v}=g,opts=g.mix([a,b,c]),pts=rowPos(3),seq=v===1?[a,a,b,a,a,b]:v===2?[b,a,c,b,a,c]:[a,b,a,b,a,b];
  const gap=mode==='pose'?g.any([1,2,3,4]):5,key=seq[gap];
- g.prop=key;
+ g.prop=key;g.sequence=seq;
  return {
    probe:()=>({p:pts[opts.indexOf(key)]}),
    left(){
@@ -304,6 +304,7 @@ addMode('numsort countdown calendar',7.5,g=>{
  const n=g.v===2?6:g.v===1?5:4,desc=g.mode==='countdown',nums=g.mix(ix(n,i=>i+1)),pts=n===5?[[180,108],[400,108],[620,108],[272,314],[530,314]]:gridPos(n,n===4?2:3,n===4?581:720,405);
  if(g.mode==='calendar')nums.splice(0,n,...g.mix([2,4,6,8,10,12].slice(0,n)));
  const order=[...nums].sort((a,b)=>desc?b-a:a-b);let j=0;
+ g.tickets=order;
  return {
   probe:()=>({p:pts[nums.indexOf(order[j])]}),
   left(){sprite(g.a,262,221,256,.13*sin(g.t*3));chip(desc?'从大到小':'从小到大',554,99,244);word(String(order[j]||0),550,229,127,Y);counter(j,n,540,373)},
@@ -383,6 +384,7 @@ addMode('dial code tune',8.5,g=>{
  let target=g.id===168?g.mix([0,2,4]):ix(n,i=>Math.floor(g.rand()*(type==='tune'?5:3)));
  let now=target.map(t=>type==='tune'?cycle(t+g.any([1,2,3]),5):(t+g.any([1,2]))%3);
  const ids=[g.a,g.b,g.c];
+ if(type==='dial')g.sequence=target.map(i=>ids[i]);
  const bad=()=>now.findIndex((v,i)=>v!==target[i]);
  function draw(left){
     if(type==='code'){

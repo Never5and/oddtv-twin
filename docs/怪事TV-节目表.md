@@ -41,7 +41,7 @@
 | 014 | [闹鬼饭桌](https://never5and.github.io/oddtv-twin/?ep=014) | 夜茶楼 | 幽灵要数清溜走的鸡腿 | 数清鸡腿！ | 只数经过的鸡腿，跑完再报数 |
 | 015 | [饭里有戏](https://never5and.github.io/oddtv-twin/?ep=015) | 夜茶楼 | 饭碗底下传来呱呱声 | 扒开米饭！ | 在米饭上来回抹，救出碗底的客人 |
 | 016 | [一根分三份](https://never5and.github.io/oddtv-twin/?ep=016) | 日出后厨 | 三位客人只点了一根萝卜 | 切成三段！ | 沿两条虚线各划一刀 |
-| 017 | [高压饭锅](https://never5and.github.io/oddtv-twin/?ep=017) | 日出后厨 | 饭锅的压力表要爆了 | 趁绿泄压！ | 按住加压，进绿区时松手放气 |
+| 017 | [高压饭锅](https://never5and.github.io/oddtv-twin/?ep=017) | 日出后厨 | 白饭只肯在绿区开锅 | 趁绿放气！ | 按住加压，进绿区时松手放气 |
 | 018 | [分锅吃饭](https://never5and.github.io/oddtv-twin/?ep=018) | 日出后厨 | 番茄和虾订了两口锅 | 分开备菜！ | 把食材拖到下方标着同类的锅里 |
 | 019 | [面条认路](https://never5and.github.io/oddtv-twin/?ep=019) | 夜茶楼 | 大嘴的长寿面不能断 | 一笔送到嘴！ | 从 1 起按序连点，把长面送到嘴边 |
 | 020 | [面条拔河](https://never5and.github.io/oddtv-twin/?ep=020) | 夜茶楼 | 面条比餐厅还长 | 左右开吸！ | 左右交替点筷子，把长面吸完 |
@@ -372,7 +372,7 @@
 | 228 | [错位噩梦](https://never5and.github.io/oddtv-twin/?ep=228) | 噩梦峡谷 | 噩梦把大脑拆成了四块 | 拼回脑子！ | 拖动两个碎片互换位置，拼回完整大脑 |
 | 229 | [被窝引力](https://never5and.github.io/oddtv-twin/?ep=229) | 云端病房 | 眼罩两边的挂钩脱落了 | 挂好眼罩！ | 把两端挂钩分别拖到两颗星星上 |
 | 230 | [千万别醒](https://never5and.github.io/oddtv-twin/?ep=230) | 云端病房 | 枕头快睡着了怕人碰 | 不要戳！ | 忍住别点，等枕头自己睡着 |
-| 231 | [闹钟清零](https://never5and.github.io/oddtv-twin/?ep=231) | 云端病房 | 闹钟要在深夜提前响铃 | 关掉闹钟！ | 先按住眼罩，绿灯亮时松手 |
+| 231 | [闹钟清零](https://never5and.github.io/oddtv-twin/?ep=231) | 云端病房 | 半夜闹钟又想提前开嗓 | 给闹钟戴眼罩！ | 先按住眼罩，闹钟亮绿时松手 |
 | 232 | [镜中怪笑](https://never5and.github.io/oddtv-twin/?ep=232) | 噩梦峡谷 | 梦里的笑脸有一张翻面了 | 揪出反嘴！ | 对照样图，点左右翻转的那张嘴 |
 | 233 | [幽灵穿墙](https://never5and.github.io/oddtv-twin/?ep=233) | 云端病房 | 幽灵找不到回梦里的高度 | 追上枕头！ | 轻点让幽灵上浮，在绿带累计两秒 |
 | 234 | [两颗心](https://never5and.github.io/oddtv-twin/?ep=234) | 云端病房 | 两颗心跳得不在一个拍上 | 同步心跳！ | 两颗心跳到一样大时点一下，共两次 |
