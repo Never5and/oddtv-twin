@@ -4,8 +4,17 @@ process.chdir(root);
 const read=p=>fs.readFileSync(p,'utf8').replace(/^\uFEFF/,'');
 async function build(){
   fs.mkdirSync(out,{recursive:true});
-  if(!fs.existsSync('qa/art.json')||process.argv.includes('--assets'))await require('./pack.cjs')();
-  const art=read('qa/art.json');
+  // Earlier art caches include the actors but no illustrated sets.
+  const cache='qa/art.json';
+  let art=fs.existsSync(cache)&&!process.argv.includes('--assets')?read(cache):'';
+  if(art){
+    const images=JSON.parse(art);
+    if(!Array.from({length:24},(_,i)=>images['set'+i]).every(data=>data?.startsWith('data:image/webp;base64,')))art='';
+  }
+  if(!art){
+    await require('./pack.cjs')();
+    art=read(cache)
+  }
   const sounds=Object.fromEntries(['tape','fx','kitchen','reef','orbit','cheer'].map(n=>[n,fs.readFileSync('assets/'+n+'.mp3').toString('base64')]));
   const pieces=['catalog','draw','studio','sound','mechanics','touch','arcade','games','stunts','features','boss','encore','rush','ui','app','start'];
   const dev=path.resolve(out)===path.resolve(root,'qa');
