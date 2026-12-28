@@ -188,8 +188,27 @@ function makeGame(d,seed,finish,notice){
  return g
 }
 function hearts(l){return ix(4,i=>`<span class="${i<l?'':'used'}">${ic('heart')}</span>`).join('')}
+// Keep the problem visible for as long as it can guide a decision.
+// The same templates and stage clock drive single-screen and LAN play.
+function episodeHud(g,step,modeLabel,lives){
+ const d=g.d;
+ return `<div class="hudTop bulletin">
+   <span class="tag dark station">${CH(g.ch)}　${story(d)[0]}</span>
+   <div class="incident">${art(d.who,'caller',nouns[d.who])}<b id="incident">${g.why}</b></div>
+   <div class="statusLine"><span class="tag${d.boss?' cherry':''}">${step}</span>
+   ${modeLabel?`<span class="tag">${modeLabel}</span>`:`<div class="lives" id="lives">${hearts(lives)}</div>`}</div>
+ </div><div class="shout" id="shout"></div>`
+}
+function incidentText(g){
+ const el=$('incident');
+ if(!el)return;
+ if(el.textContent!==g.why)el.textContent=g.why;
+ const size=Math.min(31,352/Math.max(1,g.why.length));
+ el.style.setProperty('--brief',size)
+}
 function refreshClues(g){
  if(!$('shout'))return;
+ incidentText(g);
  $('shout').textContent=g.call;
  const tip=timedTip(g);
  $('clue').textContent=tip;
@@ -197,7 +216,7 @@ function refreshClues(g){
  // Reserve room for the glove, gap and buttons even in portrait. The same
  // line must fit before and after the large instruction lands in the header.
  $('clue').style.fontSize=`min(calc(30*var(--s)),calc((74.5*var(--x) - 69*var(--s))/${Math.max(1,tip.length)}))`;
- if(running?.g)announcer.textContent=g.call+'，'+tip;
+ if(running?.g)announcer.textContent=g.why+'。'+g.call+' '+tip;
 }
 // Drive both panels from the existing pre-round clock. A pause or a handoff
 // freezes the same frame, and an early tap can still start play immediately.
@@ -268,12 +287,10 @@ function mountRound(faster=false){
  r.faster=faster;
  const lone=r.type==='solo'||r.type==='boss';
  let step=infinite?(d.boss?'BOSS · ':'∞　')+'第 '+(r.index+1)+' 关':d.boss?'BOSS':(lone?'#'+number(d.id+1,3):number(r.index+1)+' / '+number(r.list.length-Number(r.list[r.list.length-1].boss)));
- const tag=story(d)[0];
- fill(hud,`<div class="hudTop">
- <span class="tag dark">${CH(g.ch)}　${tag}</span><span class="tag${d.boss?' cherry':''}">${step}</span>
- ${lone||r.type==='try'||r.type==='review'?`<span class="tag">${stateLabels[r.type]}</span>`:`<div class="lives" id="lives">${hearts(r.lives)}</div>`}</div>
- <div class="shout" id="shout"></div>`);
- const title=d.boss?'BOSS 来袭 · '+channels[g.ch][1]+(infinite?'　'+r.pace.toFixed(2)+'×':''):faster?'加速！ '+r.pace.toFixed(2)+'×　'+g.title:g.title;
+ const modeLabel=lone||r.type==='try'||r.type==='review'?stateLabels[r.type]:'';
+ fill(hud,episodeHud(g,step,modeLabel,r.lives));
+ const pace=faster||d.boss&&infinite?'　'+r.pace.toFixed(2)+'×':'';
+ const title=(d.boss?'BOSS · ':faster?'加速！ ':'')+g.why+pace;
  fill(overlay,`<div id="cue" class="announce"><div class="call ${d.boss?'cherry':'sun'}"><small>${title}</small>${g.call}</div></div>
  <div class="hudTop">
  <div class="hint">${art(137)}<b id="clue"></b></div>
@@ -308,7 +325,7 @@ function resolveGame(won,note){
     if(d.boss)r.defeated++;
     if(r.type==='quick'){scores.best=Math.max(scores.best,r.points);scores.depth=Math.max(scores.depth,r.clears)}
     scores.done[g.id]=Math.max(scores.done[g.id]||0,p);scores.maxStreak=Math.max(scores.maxStreak,r.combo);
-    g.puff(400,200,d.a,0,20);g.puff(400,250,null,1,18);sfx('win');
+    g.puff(400,200,g.prop,0,20);g.puff(400,250,null,1,18);sfx('win');
  }else{
     r.combo=0;r.bad.push(d.id);if(r.type!=='try'&&r.type!=='review'){r.lives--;if($('lives'))$('lives').innerHTML=hearts(r.lives)}
     sfx('lose')
@@ -319,7 +336,8 @@ function mountResult(){
  const r=running,g=r.g,d=g.d,won=r.won,note=r.note;
  fill($('result'),`<div class="call ${won?'green':'cherry'}">${won?(g.boss?'击破！':r.combo>=2?r.combo+' 连胜！':'好耶！'):'哎呀！'}</div><span class="tag">${note}</span>`);
  r.revealTime=d.boss?1.65:(won?1.05:1.25);
- $('shout').textContent=won?(d.boss?'头目击破！':d.title):'翻车现场';
+ $('shout').textContent=won?(d.boss?'头目击破！':d.title):'再试试，'+g.call;
+ if(!won)$('shout').style.fontSize='calc(43*var(--s))';
  $('timeFill').classList.add('frozen');announcer.textContent=note;
 }
 function advance(dt){
@@ -345,7 +363,7 @@ function simulate(g,step){
      const chunk=Math.min(g.dur-g.t,step/frames);g.t+=chunk;
      g.game.tick?.(chunk);
      if(phase==='play'&&g.t>=g.dur-1e-7){
-        g.game.timeout?.();if(phase==='play')g.fail('时间到！')
+        g.game.timeout?.();if(phase==='play')g.fail('超时了，'+g.call)
      }
   }
 }
@@ -396,7 +414,7 @@ function pauseGame(auto){
  overlay.querySelectorAll('.hudTop button').forEach(button=>button.disabled=true);
  fill(el,`<div class="card pauseCard">
  <div class="spread"><span class="sectionTitle">${auto?'已自动暂停':'暂停播出'}</span><div class="flex g12">${swapKey()}${soundKey()}${screenKey()}</div></div>
- <div class="helpText"><b>${g.title}　·　${g.call}</b><br>${timedTip(g)}</div>
+ <div class="helpText"><b>${g.why}</b><br>${g.call}　${timedTip(g)}</div>
  <div class="spread"><span class="tag sun">${r.points} 分</span><span class="tag">最高连胜 ${r.chain}</span><span class="tag">${r.type==='quick'?'第 '+(r.index+1)+' 关　'+r.pace.toFixed(2)+'×':stateLabels[r.type]}</span></div>
  ${actionBtn('resume','继续播出','play','pool')}${r.type==='quick'&&r.clears+r.bad.length?actionBtn('settle','结束并结算','check'):actionBtn('quit','退出本局','back')}</div>`);
  overlay.append(el);el.querySelector('[data-act="resume"]').focus({preventScroll:true})
@@ -423,7 +441,7 @@ function wrapUp(){
  lastRun=r;
  const complete=won&&r.type==='channel'&&channels.every((_,j)=>scores.rounds[j]);
  const caption=tutorial?'试玩结束':review?(won?'全部补上！':'练习结束'):complete?'全台制霸！':won?(lone?'挑战成功':r.bad.length?'成功收播':'完美收播'):r.lives<=0?'信号中断':d.boss?'头目没倒':'差了一点';
- const award=won?(d.boss?136:d.a):(d.boss?d.a:92);
+ const award=won?(d.boss?136:r.g.prop):d.who;
  const next=review?0:(r.key+1)%(r.type==='solo'?300:12);
  let target=review?'quit':r.type==='channel'?'nextChannel:'+next:r.type==='boss'?'nextBoss:'+next:r.type==='solo'?'nextShow:'+next:'more';
  let name=review?'返回选台':r.type==='channel'?'下一频道':r.type==='boss'?'下个头目':r.type==='solo'?'下一关':'再播一轮';
@@ -436,14 +454,14 @@ function wrapUp(){
    <div><b class="num">${r.points}</b><p class="muted">总得分</p></div>
    <div><b class="num">${r.chain}</b><p class="muted">最高连胜</p></div>
  </div>
- <div class="recap">${lone?d.title:stateLabels[r.type]}<p class="muted">${lone?(won?d.ok:d.tip):detail}</p></div>
+ <div class="recap">${lone?d.title:stateLabels[r.type]}<p class="muted">${lone?(won?r.note:r.g.tip):detail}</p></div>
  <div class="sticky">
  ${actionBtn('again',lone?'再试一次':tutorial?'再练一次':'重新挑战','redo',won?'':'sun')}
  ${won||lone||tutorial||review?actionBtn(target,name,'next','pool'):actionBtn('quit','返回选台','back','pool')}</div>
  ${r.bad.length&&!lone&&!tutorial?actionBtn('retry','重练失误的 '+r.bad.length+' 关','redo','sun'):actionBtn('home','返回节目单','home')}
  </div>`;
  if(!lone||d.boss)sfx(won?'fanfare':'blurt',1,.86);else if(won)sfx('go',1);
- markFront('end',splash(award,caption,complete?'十二频道全部通关':d.boss?channels[d.ch][1]:stateLabels[r.type],won?r.note:'重播一次，台长没看清。',d.ch,CH(d.ch)),body)
+ markFront('end',splash(award,caption,complete?'十二频道全部通关':d.boss?channels[d.ch][1]:stateLabels[r.type],won?r.note:lone?(r.note||r.g.why):'重播一次，台长没看清。',d.ch,CH(d.ch)),body)
 }
 document.addEventListener('keydown',e=>{
  if(relay.role==='left'||relay.locked)return;

@@ -10,7 +10,7 @@ window.beatQA={
    measure(){
       const r=running;
       return {n:r.index+1,tip:r.g.tip,boss:r.g.boss,budget:r.g.dur/r.speed,speed:r.speed,pace:r.pace,
-         step:document.querySelector('#hud .hudTop .tag:nth-child(2)').textContent,phase,readout:$('timeLeft').textContent,
+         step:document.querySelector('#hud .statusLine .tag:first-child').textContent,phase,readout:$('timeLeft').textContent,
          shown:$('pace').textContent,chain:r.chain,done:r.clears,audio:mixer.check()}
    },
    play(){

@@ -33,21 +33,24 @@ addMode('mash inflate crush hatch',5.4,g=>{
 });
 addMode('quota stopat',6.4,g=>{
  const goal=3+Math.floor(g.rand()*(g.v?5:3));let n=0;
+ g.total=goal;
  return {
    probe:()=>({p:n<goal?[265,213]:[633,225]}),
    left(){
     let all=gridPos(goal,Math.ceil(goal/2),671,325);
     all.forEach(([x,y],i)=>{circ(x,y,69,i<n?G:W);if(i<n)sprite(g.a,x,y,100);else label(i+1,x,y,45,'#776b7d')});
-    chip('刚好 '+goal+' 个',400,397,218)
+    chip('面条加 '+goal+' 颗辣椒',400,396,319)
    },
    right(){
-    iconKey(g.b,244,196,258,248,Y,!!g.press&&g.press.x<430);
-    chip('再来一个',244,364,225);keyCap('交卷',598,208,225,133,T,44);
+    iconKey(g.a,244,196,258,248,Y,!!g.press&&g.press.x<430);
+    chip('加一颗',244,364,225);
+    card(598,202,218,232,n===goal?G:T);
+    sprite(g.b,598,163,119);label('出餐',598,264,43);
     counter(n,goal,598,356)
    },
    down(x,y){
-      if(x>455){if(n===goal)g.win();else g.fail('还差 '+(goal-n)+' 个！')}
-      else{n++;flashTap(g,x,y,g.a,n);if(n>goal)g.fail('多了一个！')}
+      if(inside(x,y,598,202,271,270)){if(n===goal)g.win();else g.fail('还差 '+(goal-n)+' 颗辣椒！')}
+      else if(inside(x,y,244,196,287,296)){n++;flashTap(g,x,y,g.a,n);if(n>goal)g.fail('这碗面太辣了！')}
    }
  }
 });
@@ -74,7 +77,7 @@ addMode('hold fuse release pressure',5.4,g=>{
   },
   right(){
     if(plain)padBig(g,c,armed?'按住！':'按住不松',T,f);
-    else{let ok=just();keyCap(ok?'松手！':'按住蓄力',400,153,392,183,ok?G:Y,57,armed);gauge(331,610)}
+    else{let ok=just();card(400,150,487,196,ok?G:Y,armed);sprite(g.id===43?11:g.id===16?1:a,258,151,126);label(ok?'松手！':g.id===43?'按住送纸':g.id===16?'按住加压':'按住蓄力',468,155,49);gauge(331,610)}
   },
   down(){armed=true;sfx('soft')},
   tick(dt){
@@ -178,7 +181,7 @@ addMode('smack pop burrow catchtap hunter',6.5,g=>{
        g.shake=6;g.puff(400,120,a,0);flashTap(g,x,y,c,++j);
        if(j>=n)return g.win();next()
      }else if(!fly&&mode!=='pop'&&near(x,y,...pts[bad],84)){sfx('error');j=Math.max(0,j-1)}
-     else if(mode==='hunter'&&near(x,y,400+cos(g.t*3)*218,220+sin(g.t*3)*123,74))g.fail('打错了！')
+     else if(mode==='hunter'&&near(x,y,400+cos(g.t*3)*218,220+sin(g.t*3)*123,74))g.fail('拍到小猪啦，杂志要狐狸！')
    }
  }
 });
@@ -192,14 +195,14 @@ addMode('signal sleep feint rescue',5.8,g=>{
    probe:()=>({p:avoid?null:hold||ready()?[400,220]:null,hold,release:hold&&ready()}),
    left(){
      let now=ready(),tempt=mode==='feint'&&g.t>.63&&g.t<1.09;
-     if(avoid)portrait(g,g.t<begin?a:b,g.t<begin?'别动……':'真的别动！',279);
+     if(avoid)portrait(g,g.t<begin?a:b,g.t<begin?'别动……':g.ch===1?'快走了，再忍忍！':'嘘，睡着了……',279);
      else{
       circ(400,193,169,now?G:tempt?R:W);
       sprite(now?a:tempt?c:b,400,190,252,.1*sin(g.t*3));
       chip(now?(hold?'放手！':'就是现在！'):hold?'按住……':'等一下……',400,394,260,33)
      }
    },
-   right(){padBig(g,c,avoid?'别碰！':ready()?(hold?'放手！':'点！'):hold?'先按住':'等信号',ready()?G:avoid?R:Y)},
+   right(){padBig(g,c,avoid?'别碰！':ready()?(hold?'放手！':'点！'):hold?'先按住':'等信号',avoid?R:ready()?G:Y)},
    tick(){if(ready()&&!notified){sfx('go');notified=true}if(!avoid&&g.t>=begin+duration)g.fail('太慢啦！');if(avoid&&g.t>=begin+.9)g.win()},
    down(){if(avoid)return g.fail('你动了！');if(hold){pressed=true;return}
      if(ready())g.win();else g.fail('抢跑！')
@@ -230,7 +233,7 @@ addMode('swipe reverseSwipe slash wind broom',5.5,g=>{
      sprite(b,400-180*dx,218-113*dy,186,-.23*sin(g.t*4));
      sprite(a,400+180*dx,218+113*dy,196,.21*sin(g.t*3));
      arrow(400-68*dx,218-65*dy,400+74*dx,218+74*dy,Y,42);
-     if(mode==='reverseSwipe')chip('划反方向！',400,392,255)
+     if(mode==='reverseSwipe')chip('逆着吸力划！',400,401,255)
    },
    right(){
     const [dx,dy]=dirs[val()];let t=sin(g.t*6)*18;
@@ -340,7 +343,16 @@ addMode('bucket sort conveyor',7.6,g=>{
       arrow(153,30,153,97,Y,29);counter(j,n)
    },
    right(){
-    pts.forEach(([x,y],i)=>{card(x,y,boxes.length===2?256:194,154,[Y,T,P][i]);sprite(boxes[i],x,y,106)});
+    pts.forEach(([x,y],i)=>{
+      if(g.id===17){
+        box(x,y+4,221,125,i?'#55e4da':'#ffc342',K,6,36);
+        for(let s of [-1,1])box(x+s*116,y-18,42,29,'#606176',K,6,10);
+        oval(x,y-42,111,32,'#574e6c',K,7);oval(x,y-39,89,22,'#2c2541',K,3);
+        circ(x,y+6,58,W,K,4);sprite(boxes[i],x,y+6,94);
+      }else{
+        card(x,y,boxes.length===2?256:194,154,[Y,T,P][i]);sprite(boxes[i],x,y,106)
+      }
+    });
     if(!grab){circ(400,97,85,W);sprite(seq[j],400,97,139,.03*sin(g.t*5));arrow(400,183,400,242)}
     else sprite(seq[j],mx,my,141,-.12)
    },
@@ -439,9 +451,36 @@ addMode('scrub pump shake saw',6.4,g=>{
     if(mode==='saw'){
       sprite(a,400-100*f,207,221,-.41*f);sprite(a,400+100*f,207,221,.42*f);
       sprite(b,x,y-65,162,.23)
-    }else if(mode==='pump'){sprite(a,409,204,124+182*f);sprite(b,598,y,150,-.1)}
+    }else if(mode==='pump'){
+      if(g.id===148){
+        for(let j=0;j<15;j++)sprite(51,251+j*97%279,202-(1-f)*(35+j*67%103),61,0);
+        sprite(57,395,253,307);
+        sprite(58,425,y*.68+13,167,.18);
+        if(f>.6)for(let i=0;i<4;i++)circ(353+(i%2)*58,291+cycle(g.t*99+25*i,84),9,B,K,3)
+      }else{
+        sprite(a,353,256,110+125*f);
+        sprite(b,386,y*.51+2,153,.08)
+      }
+    }
     else if(mode==='shake'){sprite(c,400,y,220,-.18+q*.24);sprite(b,255,150-q*129,161);sprite(a,526,211+q*112,170)}
-    else{sprite(a,400,218,266);sprite(b,x,206,168,.24*sign(q))}
+    else if(mode==='scrub'){
+      if(g.id===257){
+         sprite(103,359,247,221,-.18);
+         sprite(103,x+50,149,185,.2*sign(q));
+         if(f>.02)for(let k=0;k<6;k++)star(x+sin(g.t*8+k*TAU/6)*122,222+cos(g.t*8+k*TAU/6)*78,7+f*19,Y,g.t+k,4);
+         sprite(105,411,213,167*f)
+      }else{
+         const ice=g.id===216;
+         box(400,226,429,61,'#adc7cb',K,6,14);
+         for(let i=0;i<12;i++)line(207+i*34,207,220+i*34,239,'#596883',9);
+         const hue=ice?'#b0f4ff':'#ff8439';
+         for(let i=0;i<Math.floor(f*31);i++){
+            const u=272+i*87%250,v=343-Math.floor(i/7)*11;
+            line(u-14,v-12,u+13,v+8,K,18);line(u-14,v-12,u+13,v+8,hue,11)
+         }
+         sprite(a,x,143,210-90*f,ice?.14:-.59)
+      }
+    }else{sprite(a,400,218,266);sprite(b,x,206,168,.24*sign(q))}
     bar(400,389,463,f)
   },
   right(){
@@ -485,16 +524,32 @@ addMode('trace path join draw circuit',7.7,g=>{
  return {
     probe:()=>({drag:pts}),
     left(){
-      ctx.save();chain(pts,K,18);chain(pts,W,9,true);
-      if(idx>0)chain(pts.slice(0,idx),G,13);
-      pts.forEach((p,i)=>{if(i>0&&i<pts.length-1)sprite(c,...p,55)});
+      ctx.save();
+      if(g.id===37){
+        card(393,220,622,381,W);
+        chip('请假申请',254,85,223,29);
+        for(let k=0;k<3;k++)line(156,288+k*26,617,288+k*26,'#b0afcc',5)
+      }
+      if(g.id===268){
+        box(400,216,589,335,'#f6c184aa',K,5,16);
+        for(let i=1;i<pts.length;i++){
+          const [x,y]=pts[i-1],[a,b]=pts[i];
+          for(let k=1;k<=2;k++)local(lerp(x,a,k/3),lerp(y,b,k/3),Math.atan2(b-y,a-x)+PI/2,()=>{
+            oval(0,7,19,24,'#7a4834',null);
+            for(let j=-1;j<=1;j++)oval(j*19,-15+abs(j)*7,8,14,'#7a4834',null)
+          })
+        }
+      }
+      chain(pts,K,18);chain(pts,g.id===18?Y:W,9,true);
+      if(idx>0)chain(pts.slice(0,idx),g.id===18?Y:G,13);
+      pts.forEach((p,i)=>{if(g.id!==268&&i>0&&i<pts.length-1)sprite(c,...p,55)});
       sprite(b,...pts[pts.length-1],103,.11*sin(g.t*4));
       let p=live?[mx,my]:pts[Math.max(0,idx-1)];
       sprite(a,...p,97,.16*sin(g.t*5));ctx.restore()
     },
     right(){
       chain(pts,K,91);chain(pts,W,80);chain(pts,'#8a81a1',7,true);
-      if(path.length){chain(path,K,21);chain(path,T,13)}
+      if(path.length){chain(path,K,21);chain(path,g.id===18?Y:T,13)}
       pts.forEach(([x,y],i)=>{
         if(i===pts.length-1&&idx<2&&dist(x,y,...pts[0])<10)return;
         if(i===0&&idx>=2&&dist(x,y,...pts[pts.length-1])<10)return;

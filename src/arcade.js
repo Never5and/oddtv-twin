@@ -199,7 +199,7 @@ addMode('drop stack claw',7.5,g=>{
  function draw(left){
     let x=fall?xx:aimX(),y=fall?yy:86;
     if(!left){
-      keyCap(mode==='claw'?'抓！':'放！',400,198,340,196,green()&&!fall?G:Y,71,fall);
+      card(400,198,377,196,green()&&!fall?G:Y,fall);sprite(mode==='claw'?b:a,312,195,130);label(mode==='claw'?'抓！':'放！',484,199,64);
       box(400,368,669,42,K,K,5,12);box(tx,368,165,43,G);
       circ(x,368,26,Y);return
     }
@@ -208,7 +208,7 @@ addMode('drop stack claw',7.5,g=>{
     else if(mode!=='stack')sprite(b,tx,ty(),136);
     pile.forEach(([x,y])=>sprite(a,x,y,103));
     if(!fall)dash(x,146,x,358);
-    if(!fall||mode==='claw'){line(x,8,x,y,K,10);sprite(c,x,y-40,91)}
+    if(!fall||mode==='claw'){line(x,8,x,y,K,10);if(mode!=='claw')sprite(c,x,y-40,91)}
     sprite(a,x,y,106);chip(j+' / '+goal,710,62,127,26)
  }
  return {

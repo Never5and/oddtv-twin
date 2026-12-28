@@ -59,6 +59,18 @@ async function pack(){
   await add('hero','hero');await add('logo','logo');await add('heads',120,4,3);
   for(let i=0;i<6;i++)await add('atlas'+i,i*20,5,4);
   if(fs.existsSync(file('assets/menu.png')))await add('menu',132,3,2);
+  // Each painted stage sheet holds four separate sets in reading order.
+  for(let n=0;n<6;n++){
+    const sheet=sharp(file('assets/sets'+n+'.png'));
+    const {width,height}=await sheet.metadata();
+    const w=Math.floor(width/2),h=Math.floor(height/2);
+    for(let j=0;j<4;j++){
+      const region={left:(j%2)*w+5,top:(j>>1)*h+6,width:w-10,height:h-12};
+      const item=await sheet.clone().extract(region).webp({quality:81,effort:5,smartSubsample:true}).toBuffer();
+      total+=item.length;
+      data['set'+(4*n+j)]='data:image/webp;base64,'+item.toString('base64');
+    }
+  }
   const check=Object.keys(data).filter(k=>!isNaN(+k)).map((k,i)=>({input:Buffer.from(data[k].split(',')[1],'base64'),left:i%12*128,top:Math.floor(i/12)*128}));
   for (const layer of check) layer.input=await sharp(layer.input).resize(118,118,{fit:'contain',background:'#0000'}).png().toBuffer();
   fs.mkdirSync(file('qa'),{recursive:true});

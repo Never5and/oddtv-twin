@@ -36,7 +36,7 @@ async function main(){
    await click('settings');await click('preview');await click('home');
    await page.waitForFunction(()=>window.seasons.music()[2].length===6);
    const counts=await page.evaluate(()=>window.seasons.init(281840));
-   assert.deepEqual(counts,[140,300,12]);
+   assert.deepEqual(counts,[164,300,12]);
    async function run(...params){let r=await page.evaluate(p=>window.seasons.execute(...p),params);assert.equal(r.state,'end');return r}
    let z=await run('channel',0,1,[-1]);assert.equal(z.health,0);assert.equal(z.fails.length,4);assert.equal(z.rounds.length,4);
    assert.equal(z.channels,0);assert.equal(z.wins,0);await shot('badRound');

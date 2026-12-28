@@ -7,7 +7,7 @@ async function build(){
   if(!fs.existsSync('qa/art.json')||process.argv.includes('--assets'))await require('./pack.cjs')();
   const art=read('qa/art.json');
   const sounds=Object.fromEntries(['tape','fx','kitchen','reef','orbit','cheer'].map(n=>[n,fs.readFileSync('assets/'+n+'.mp3').toString('base64')]));
-  const pieces=['catalog','draw','sound','mechanics','touch','arcade','games','stunts','features','boss','encore','rush','ui','app','start'];
+  const pieces=['catalog','draw','studio','sound','mechanics','touch','arcade','games','stunts','features','boss','encore','rush','ui','app','start'];
   const dev=path.resolve(out)===path.resolve(root,'qa');
   function readPart(name){
     const text=read('src/'+name+'.js');

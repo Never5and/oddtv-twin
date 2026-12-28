@@ -6,9 +6,9 @@ function model(){
  const read=n=>fs.readFileSync('src/'+n+'.js','utf8');
  const app=read('app'),section=(start,end)=>app.slice(app.indexOf(start),app.indexOf(end,app.indexOf(start)+start.length));
  const stage=section('function makeGame','function hearts'),controls=section('function dropTouch','for(const type of');
- const pieces=['catalog','draw','mechanics','touch','arcade','games','stunts','features','boss','rush'].filter(s=>fs.existsSync('src/'+s+'.js'));
+ const pieces=['catalog','draw','studio','mechanics','touch','arcade','games','stunts','features','boss','rush'].filter(s=>fs.existsSync('src/'+s+'.js'));
  const code=['const ART={},relay={},prefs={mild:true},scores={done:{}},sfx=()=>{};let phase="play",running,touchId=null;const beginPlay=()=>{};',...pieces.map(read),stage,controls,
-  'return {episodes,bosses,channels,modes,makeGame,input,dropTouch,clockScale,makeCircuit,scores,set:g=>{running={g};touchId=null;phase="play"},end:()=>{phase="reveal"}};'].join('\n;');
+  'return {episodes,bosses,channels,locations,nouns,modes,makeGame,input,dropTouch,clockScale,makeCircuit,scores,set:g=>{running={g};touchId=null;phase="play"},end:()=>{phase="reveal"}};'].join('\n;');
  return new Function(code)();
 }
 function directs(g,issue){

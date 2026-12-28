@@ -4,7 +4,7 @@ const open=require('./session.cjs'),{directs}=require('./solve.cjs'),fs=require(
 const {spawn}=require('node:child_process'),{once}=require('node:events');
 const ff=process.env.FFMPEG||'ffmpeg',wide=Number(process.env.MOVIE_WIDTH)||2560,fps=30;
 const movie=process.argv.includes('movie'),stills=process.argv.includes('stills');
-const chosen=[0,30,65,80,114,138,169,185,205,254,311,127,175,282];
+const chosen=[281,0,30,65,79,119,138,168,185,212,311,244,254,6];
 const assist=directs.toString().replace('next=.21','next=.5').replace('time+.148','time+.238').replace('time+.11','time+.295').replace('/42)','/20)');
 function demo(){
  const config=window.cast,auto=config.directs;
@@ -81,7 +81,7 @@ function demo(){
    }
    if(running){
      if(current!==running.g){current=running.g;act=auto(current,touch);mouse=null;taps=[];track=[]}
-     if(phase==='play')act(1/60);
+     if(phase==='play'&&(![281,212,6].includes(current.id)||running.time>=1.38))act(1/60);
      advance(1/60)
    }
    let stage=running?.g?.stage||0,id=running?.g?.id??-1,tag=phase+'/'+id+'/'+stage;

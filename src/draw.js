@@ -149,67 +149,6 @@ function counter(i,n,x=400,y=388){chip(i+' / '+n,x,y,145,31)}
 function flashTap(g,x,y,id,score=1){
  g.puff(x,y,id);sfx('hit',1+Math.min(10,score)*.045,.75)
 }
-function scenery(g,right=false){
- const c=story(g.d),theme=g.ch,rand=randGen(g.id*89+12);
- let base=right?c[5]:c[4];
- const left=vx-3,top=vy-3,w=800-2*left,h=440-2*top,bottom=top+h;
- ctx.fillStyle=base;ctx.fillRect(left,top,w,h);
- // Printed paper, a different plate for each channel.
- if(right){
-    fade(.077,()=>{
-     for(let x=left;x<left+w;x+=27)for(let y=top;y<top+h;y+=27)circ(x,y,3.5,c[3],null)
-    });
-    fade(.14,()=>{
-      for(let x of [left+26,left+w-26])for(let y of [top+26,bottom-26]){
-       let i=x>400?-1:1,j=y>220?-1:1;
-       chain([[x+28*i,y],[x,y],[x,y+j*28]],c[3],6)
-      }
-    });return
- }
- const beams=(n=18)=>{for(let i=0;i<n;i++){
-   let a=TAU*(i+.07)/n;
-   poly([[400,215],[400+cos(a)*2200,215+sin(a)*2200],[400+cos(a+2.4/n)*2200,215+sin(a+2.4/n)*2200]],'#fff8d336',null)
- }};
- if(g.d.boss||[0,4,6,10,11].includes(theme))beams(g.d.boss?23:16);
- switch(theme){
- case 0:
-   fade(.13,()=>{for(let x=left;x<w+left;x+=76)for(let y=bottom-162;y<bottom+30;y+=76)if((Math.round((x-left+y-bottom+162)/76)%2)===0)box(x,y,76,76,c[3],null,0,0)});
-   box(400,bottom-5,w,40,'#ff9d37',null);break;
- case 1:
-   fade(.19,()=>{for(let i=left+70;i<w+left+140;i+=175){box(i,155,151,770,W,c[3],9,0);for(let y=top;y<bottom;y+=38)line(i-72,y,i+72,y,c[3],5)}});break;
- case 2:
-   fade(.36,()=>{for(let i=0;i<38;i++){let x=left+rand()*w,y=top+rand()*h,r=rand()*32+7;circ(x,y,r,null,W,4);arc(x,y,r*.72,3.94,4.66,W,3)}
-    for(let i=0;i<w+130;i+=56)oval(i+left,bottom+12,70,92*rand()+58,'#109fc0',null)
-   });break;
- case 3:
-   fade(.22,()=>{for(let i=0;i<24;i++){let x=left+rand()*w,y=top+rand()*h;chain([[x-105,y-63],[x-48,y-63],[x,y-15],[x,y]],c[3],4);circ(x,y,8,base,c[3],4)}});break;
- case 4:case 9:
-   if(theme===9)for(let i=0;i<15;i++)oval(rand()*w+left,bottom+rand()*50,145,130*rand()+70,'#eee4ff55',null);
-   for(let j=0;j<48;j++)star(rand()*w+left,rand()*h+top,5+rand()*19,j%5?'#fffae599':'#fff532b5',PI/2,4,null,0,.29);
-   fade(.33,()=>sprite(40,left+w*.86,60,132,-.3));break;
- case 5:
-   fade(.27,()=>{for(let x=400-w;x<400+w;x+=73){line(x,top,x,bottom,W,8)}
-   for(let y=220-h;y<220+h;y+=73)line(left,y,left+w,y,W,8);
-   for(let i=0;i<w;i+=67)oval(i+left,bottom+14,81,68*rand()+35,W,null)});break;
- case 6:
-   fade(.29,()=>{box(400,bottom-6,w,h*.43,'#ef603d',null);for(let i=0;i<14;i++)line(400,245,left-300+i*(w+600)/13,bottom,W,9);
-    for(let i=0;i<w;i+=40)poly([[left+i,top],[left+i+36,top],[left+i+18,top+91]],inks[i%7],null)
-   });break;
- case 7:case 10:
-   fade(.38,()=>{for(let i=0;i<12;i++)oval(left+rand()*w,bottom+42,141,rand()*132+61,c[3],null);
-    for(let i=0;i<10;i++){let x=left+rand()*w,y=top+rand()*h*.48;oval(x,y,97,21,W,null);circ(x-16,y-23,34,W,null);circ(x+21,y-9,29,W,null)}
-   });break;
- case 8:
-   fade(.4,()=>{for(let i=0;i<66;i++){let x=left+rand()*w,y=top+rand()*h;line(x,y,x+rand()*31-15,y+17,inks[i%7],9)}
-   box(400,top,w,110,W,null);for(let i=0;i<w+95;i+=59)oval(i+left,top+47,36,42*rand()+37,W,null)});break;
- case 11:
-   fade(.38,()=>{for(let i=0;i<8;i++)box(left+w*(i+.5)/8,bottom-28,w/8,90,inks[i],null,0,0);
-    for(let y=top;y<bottom;y+=9)line(left,y,left+w,y,'#61235440',1)});break
- }
- fade(.12,()=>{for(let i=0;i<2;i++)for(let a=0;a<12;a++)for(let b=0;b<16;b++){
-   circ(i?800-left-15*a:left+15*a,i?top+15*b:bottom-15*b,Math.max(.1,5-(a+b)*.24),K,null)
- }})
-}
 function sizeBoards(){
  const rect=mainCanvas.getBoundingClientRect();
  if(!rect.width||!rect.height)return;

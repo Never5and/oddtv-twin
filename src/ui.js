@@ -112,13 +112,17 @@ function options(key,words,options,current){
 function bookList(){
  return episodes.filter(d=>where.filter===2?scores.favs[d.id]:d.ch===where.folder&&(!where.filter||!scores.done[d.id]))
 }
+function coverProp(d){
+ // Hide the solution in the guide for detective and memory rounds.
+ return ['spy','flash','odd','extra','intruder','missing','shadow','zoom','twist','pair','triple','negative','excavate','match','uncover'].includes(d.mode)?d.who:d.a
+}
 function library(repaint=true){
  let i=where.folder,list=bookList(),pages=Math.max(1,Math.ceil(list.length/5));
  where.row=Math.min(where.row,pages-1);
  if(where.row<0)where.row=0;
  let start=where.row*5,qty=episodes.filter(d=>d.ch===i&&scores.done[d.id]).length;
  const rows=list.slice(start,start+5).map(d=>`<div class="line">`+
- btn('solo:'+d.id,`<span class="num">${number(d.id+1,3)}</span>`+art(d.a)+`<span>${d.title}</span><span class="muted">${d.call}</span>${scores.done[d.id]?tickMark:ic('play')}`,'btn lineGame')+
+ btn('solo:'+d.id,`<span class="num">${number(d.id+1,3)}</span>`+art(coverProp(d))+`<span>${d.title}</span><span class="muted synopsis">${d.why}</span>${scores.done[d.id]?tickMark:ic('play')}`,'btn lineGame')+
  btn('fav:'+d.id,ic('star'),'fav'+(scores.favs[d.id]?' yes':''),scores.favs[d.id]?'取消收藏':'收藏')+`</div>`).join('')||`<div class="nothing">${art(where.filter===2?45:136)}${where.filter===2?'还没有收藏，点节目旁的星星就能收藏。':'本频道已全部通过！'}</div>`;
  const turn=(v)=>disc('folder:'+v,v<0?'prev':'next',v<0?'上一频道':'下一频道','miniDisc');
  const flip=v=>`<button data-act="turn:${v}" class="disc miniDisc" ${pages<=1?'disabled':''} aria-label="${v<0?'上一页':'下一页'}">${ic(v<0?'prev':'next')}</button>`;
@@ -151,7 +155,7 @@ function settings(partial=false){
 }
 function help(){
  const lines=[
- [137,'看主屏，动副屏','用一根手指或鼠标跟着副屏提示做。想换一边操作，点菜单或暂停页的「换屏」。'],
+ [137,'看主屏，动副屏','主屏看出了什么事，副屏跟着提示操作。可在菜单或暂停页点「换屏」。'],
  [132,'闪电开播，无限挑战','每关时间越来越短，音乐同步加速。每 10 个小游戏有一场头目战，四颗心用完才收播。'],
  [134,'频道闯关，击破头目','连玩 25 个小游戏，再过三阶段头目战。失误会扣心，结算后可以慢速重练。'],
  [135,'在图鉴里反复练习','300 关都能按编号点播、收藏，也能筛出没过的关。想慢一点就去设置选「悠闲」。']
@@ -223,7 +227,7 @@ function updateNumber(n){
  $('entered').textContent=numberEntry.padStart(3,'–');
  $('matchTitle').textContent=good?d.title:numberEntry?'请输入 1 到 300':'输入节目编号';
  panel.querySelector('[data-act="launchID"]').disabled=!good;
- fill(scene,good?splash(d.a,d.title,d.call,d.tip,d.ch,CH(d.ch)):splash(39,'点播台','节目编号　001 – 300','输入编号，直接点播任意一个小游戏。',3,'SELECT'))
+ fill(scene,good?splash(coverProp(d),d.title,d.why,d.tip,d.ch,CH(d.ch)+' · '+locations[d.set]):splash(39,'点播台','节目编号　001 – 300','输入编号，直接点播任意一个小游戏。',3,'SELECT'))
 }
 function directEpisode(){
  const id=Number(numberEntry)-1;

@@ -26,7 +26,7 @@ function fight(g,acts){
  };
  function start(){
    let [call,tip,make]=acts[phaseNo];
-   phaseTime=0;g.stage=phaseNo+1;f.say(call,tip);stage=make(f);
+   phaseTime=0;g.stage=phaseNo+1;g.why=g.arc[phaseNo];f.say(call,tip);stage=make(f);
    if(phaseNo>0)sfx('go')
  }
  function paintStatus(){
@@ -48,8 +48,9 @@ function fight(g,acts){
     },
     right(){stage.right();
       if(lock>0){
-        fade(.72,()=>box(400,220,804,446,W,null));word('第 '+(phaseNo+2)+' 阶段',400,157,74,Y);
-        chip(acts[phaseNo+1][0],400,278,Math.max(251,acts[phaseNo+1][0].length*45+77),38)
+        fade(.72,()=>box(400,220,804,446,W,null));word('第 '+(phaseNo+2)+' 幕',400,96,56,Y);
+        word(g.arc[phaseNo+1],400,192,46,W,728);
+        chip(acts[phaseNo+1][0],400,304,Math.max(251,acts[phaseNo+1][0].length*45+77),38)
       }
     },
     tick(dt){
@@ -205,7 +206,7 @@ function washer(g,f,dir){
   down(x,y){old=null;move(x,y)},move,up(){old=null},cancel(){old=null}
  }
 }
-boss(3,'袜子失踪事件',24,[
+boss(3,'洗衣机吞鞋事件',24,[
  ['顺时针洗！','绕滚筒顺时针转一圈半',(g,f)=>washer(g,f,1)],
  ['捞出鞋子！','在滚筒里点出四只鞋，避开插头',(g,f)=>{
    let set=g.mix([29,29,64,64,36,36]),cleared=new Set();
@@ -528,7 +529,7 @@ boss(10,'霸王龙的毕业考',30,[
  ['三连火圈！','点一下起跳，跳过三团火焰',dinoDash]
 ]);
 boss(11,'夺回遥控器',32,[
- ['拆掉四根天线！','跟随主屏箭头，在副屏划四次',(g,f)=>{
+ ['拆掉四根天线！','照天线上的箭头，连续划四次',(g,f)=>{
    const seq=g.mix([0,1,2,3]);let k=0,swiped=false;
    const cur=()=>dirs[seq[Math.min(k,3)]];
    function drag(x,y){

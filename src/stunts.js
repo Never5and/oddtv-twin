@@ -446,7 +446,7 @@ addMode('pounce',6.6,g=>{
   probe:()=>({p:up()?pts[pos()]:null}),
   left(){sprite(70,350,208,262,.11*sin(g.t*6));if(up())catTail(526,195);counter(j,2)},
   right(){pts.forEach(([x,y],i)=>{oval(x,y+28,95,52,K);if(i===pos()&&up())catTail(x,y);else{circ(x-27,y+25,12,W);circ(x+27,y+25,12,W)}})},
-  down(x,y){if(up()&&near(x,y,...pts[pos()],101)){flashTap(g,x,y,78,++j);if(j===2)g.win();else offset+=.89-((g.t+offset)%.89)}else sfx('error')}
+  down(x,y){if(up()&&near(x,y,...pts[pos()],101)){flashTap(g,x,y,70,++j);if(j===2)g.win();else offset+=.89-((g.t+offset)%.89)}else sfx('error')}
  }
 });
 addMode('teaLoad',8.4,g=>{
@@ -601,7 +601,7 @@ addMode('splitRocks',6,g=>{
  let pts=rowPos(3,221,711),order=g.mix([1,2,3]),j=1;
  function draw(left){
    pts.forEach(([x,y],i)=>{
-    let n=order[i];if(n<j){sprite(left?107:105,x,y,147,.13);return}
+    let n=order[i];if(n<j){sprite(107,x,y,147,.13);return}
     sprite(103,x,y,213);for(let k=0;k<n;k++){
       let u=x+39*(k-(n-1)*.5);
       chain([[u+10,y-50],[u-7,y-8],[u+6,y-8],[u-12,y+41]],K,14);chain([[u+10,y-50],[u-7,y-8],[u+6,y-8],[u-12,y+41]],Y,6)

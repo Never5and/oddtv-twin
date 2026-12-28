@@ -113,6 +113,7 @@ addMode('steamLid',5.3,g=>{
 });
 addMode('ghostTable',8.4,g=>{
  const total=g.any([2,3,4,5]),walkers=g.mix(ix(7,i=>i<total?9:i%2?8:6)),choices=g.mix([2,3,4,5]),pts=rowPos(4,232,736);
+ g.total=total;
  const px=i=>-69+(g.t-.49*i)*467,ready=()=>px(6)>822;
  let buzz=false;
  return {
@@ -351,6 +352,7 @@ addMode('sideways',6.8,g=>{
 });
 addMode('eightArms',6.4,g=>{
  const missing=g.any([1,2,3,4]),arms=g.mix(ix(8,i=>i)).slice(0,8-missing),nums=g.mix([1,2,3,4]),pts=rowPos(4,225,724);
+ g.total=missing;
  return {
   probe:()=>({p:pts[nums.indexOf(missing)]}),
   left(){
@@ -639,6 +641,7 @@ addMode('robotAudit',9.2,g=>{
  const stream=g.mix([1,1,1,g.any([1,-1]),g.any([1,-1])]);
  stream.unshift(1);if(stream[1]<0&&stream[2]<0)[stream[2],stream[3]]=[stream[3],stream[2]];
  const total=stream.reduce((a,b)=>a+b,0),answers=g.mix([2,3,4,5,6]),pts=rowPos(5,223,743),duration=.84;
+ g.total=total;
  let ticked=-1;
  const part=()=>Math.floor(g.t/duration);
  return {
@@ -1327,6 +1330,7 @@ addMode('umbrella',7.6,g=>{
 addMode('excavate',8.7,g=>{
  const opts=g.mix([102,101,104]),answer=g.any(opts),rows=rowPos(3,221,708);
  let earth=gridPos(15,5,560,328),asking=false;
+ g.prop=answer;
  function sweep(x,y,a=x,b=y){
    if(asking)return;
    let prev=earth.length;
@@ -1347,7 +1351,7 @@ addMode('excavate',8.7,g=>{
  return {
    probe:()=>asking?{p:rows[opts.indexOf(answer)]}:{drag:earth.slice()},
    left:()=>ground(true),right(){if(!asking)ground(false);else rows.forEach(([x,y],i)=>iconKey(opts[i],x,y,212,216))},
-   down(x,y){if(!asking){sweep(x,y);return}let i=which(rows,x,y,225,243);if(i>=0)correct(g,x,y,opts[i]===answer,'是'+nouns[answer]+'！')},
+   down(x,y){if(!asking){sweep(x,y);return}let i=which(rows,x,y,225,243);if(i>=0)correct(g,x,y,opts[i]===answer,'是'+nouns[answer]+'！',answer)},
    move:sweep
  }
 });
@@ -1420,7 +1424,7 @@ addMode('timeline',7.2,g=>{
    },
    down(u,v){held=near(u,v,x,317,112);slide(u)},move:slide,up(u){
      if(!held)return;slide(u);held=false;x=spots[at()][0];
-     if(at()===aim()){flashTap(g,x,316,101,++n);if(n===2)g.win()}
+     if(at()===aim()){g.prop=steps[at()];flashTap(g,x,316,g.prop,++n);if(n===2)g.win()}
      else sfx('error')
    },cancel(){held=false}
  }
@@ -1495,8 +1499,8 @@ addMode('focusShot',7.1,g=>{
    left(){
      card(400,205,657,348,'#44405f');box(400,206,589,280,'#fff7d6',K,4,24);
      let defocus=abs(x-spot)*.37;
-     if(!sharp())for(let d of [-1,1])fade(.35,()=>sprite(116,400+defocus*d,208,224));
-     fade(sharp()?1:.55,()=>sprite(116,400,208,224));
+     if(!sharp())for(let d of [-1,1])fade(.35,()=>sprite(g.a,400+defocus*d,208,224));
+     fade(sharp()?1:.55,()=>sprite(g.a,400,208,224));
      for(let s of [-1,1])for(let t of [-1,1]){
        chain([[400+s*135,206+t*80],[400+s*135,206+t*117],[400+s*98,206+t*117]],sharp()?'#039764':K,9)
      }
@@ -1508,7 +1512,7 @@ addMode('focusShot',7.1,g=>{
      for(let i=0;i<27;i++)line(91+23.75*i,i%3?208:174,91+23.75*i,274,W,5);
      if(!sharp())directionMark(Math.sign(spot-x),0,400,74,100,T);
      else check(399,77,39);
-     card(x,238,103,159,sharp()?G:Y);sprite(94,x,238,92)
+     card(x,238,103,159,sharp()?G:Y);sprite(g.b,x,238,92)
    },
    down:slide,move:slide,tick(dt){steady=sharp()?steady+dt:0;if(steady>.38){sfx('hit');g.win()}}
  }

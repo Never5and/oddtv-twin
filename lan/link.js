@@ -111,8 +111,8 @@
      cabinet.classList.add('playing');
      const r=running={time:0,speed:s.speed,won:false,revealTime:1};
      r.g=makeGame(d,s.seed,finishMirror,noticeMirror);
-     fill(hud,`<div class="hudTop"><span class="tag dark">${safe(s.tags[0])}</span><span class="tag ${d.boss?'cherry':''}">${safe(s.tags[1])}</span>
-       ${s.tags[2]?`<span class="tag">${safe(s.tags[2])}</span>`:`<div class="lives" id="lives">${hearts(s.lives)}</div>`}</div><div class="shout" id="shout"></div>`);
+     fill(hud,episodeHud(r.g,safe(s.tags[1]),s.tags[2]?safe(s.tags[2]):'',s.lives));
+     incidentText(r.g);
      r.lives=s.lives;sizeBoards()
    }
    if(last.offset!==s.offset)throw Error('missing input');
@@ -130,8 +130,9 @@
    last.offset+=s.tape.length;
    phase=s.state;r.time=s.clock;r.won=s.won;r.revealTime=s.revealTime||1;g.age=s.age;
    cover.hidden=!s.paused;
+   if($('incident')?.textContent!==g.why)incidentText(g);
    if($('shout').textContent!==s.call){
-     $('shout').textContent=safe(s.call);$('shout').style.fontSize='calc('+Math.min(53,715/Math.max(1,s.call.length))+'*var(--s))'
+     $('shout').textContent=safe(s.call);$('shout').style.fontSize='calc('+(phase==='reveal'&&!s.won?43:Math.min(53,715/Math.max(1,s.call.length)))+'*var(--s))'
    }
    const label=$('shout');
    if(phase==='cue')cueShout(label,cueProgress(s.clock,s.cue||1));
