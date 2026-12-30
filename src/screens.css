@@ -1,0 +1,11 @@
+
+/* A virtual pair of full browser windows shares the same frame of reference. */
+body.linkLeft #cabinet,body.linkRight #cabinet{width:200%;height:100%;right:auto;top:0;left:0;bottom:auto}
+body.linkRight #cabinet{left:-100%}
+body.linkLeft #control,body.linkRight #screen{visibility:hidden;pointer-events:none}
+body.linkLeft #control *{pointer-events:none!important}
+body.linkRight #screen *{pointer-events:none!important}
+body.linkLeft #screen{cursor:zoom-in}
+body.linkLeft #hinge,body.linkRight #hinge{width:0;height:0}
+#linkPause{position:fixed;z-index:8;inset:0;background:#20173766;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#linkPause span{font-size:calc(41*var(--s));font-weight:900;transform:rotate(-3deg)}

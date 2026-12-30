@@ -16,7 +16,7 @@ async function build(){
     art=read(cache)
   }
   const sounds=Object.fromEntries(['tape','fx','kitchen','reef','orbit','cheer'].map(n=>[n,fs.readFileSync('assets/'+n+'.mp3').toString('base64')]));
-  const pieces=['catalog','draw','studio','sound','mechanics','touch','arcade','games','stunts','features','boss','encore','rush','ui','app','start'];
+  const pieces=['catalog','draw','studio','sound','mechanics','touch','arcade','games','stunts','features','boss','encore','rush','ui','app','screens','start'];
   const dev=path.resolve(out)===path.resolve(root,'qa');
   function readPart(name){
     const text=read('src/'+name+'.js');
@@ -34,6 +34,7 @@ async function build(){
   const code=pieces.map(name=>'\n// '+name+'\n'+readPart(name)).join('\n');
   new Function('ART','AUDIO',code);
   const html=read('src/frame.html')
+      .replace('</head>',()=>'<script>\n'+read('src/controller.js')+'</script>\n<style>'+read('src/screens.css')+'</style>\n</head>')
       .replace('/* STYLE */',()=>read('src/skin.css'))
       .replace('/* ASSETS */',()=>'const ART='+art+', AUDIO='+JSON.stringify(sounds)+';')
       .replace('/* CODE */',()=>code);
