@@ -340,7 +340,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:calc(35*va
   --creator-line:#ffda32;
   color:#fffdf2;
   background:var(--ink);
-  font-size:calc(22.5 * var(--s));
+  font-size:calc(20.7 * var(--s));
   border-radius:.48em;
   box-shadow:0 .13em 0 #30142932;
   text-shadow:none;
@@ -367,7 +367,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:calc(35*va
   min-height:calc(68 * var(--s));
 }
 :is(#cabinet.swapped,body.linkRight #cabinet).roomy .home .sectionTitle {font-size:calc(44 * var(--s))}
-#cabinet.roomy .home .creator-id {font-size:calc(24 * var(--s))}
+#cabinet.roomy .home .creator-id {font-size:calc(22.5 * var(--s))}
+/* The controller occupies the ON AIR slot only on the combined menu. */
+body:has(car-arcade):not(.linkLeft) #cabinet:not(.swapped) .burst .creator-id + .live {display:none}
 #cabinet .burst .creator-id {
   position:absolute;
   left:5%;
@@ -376,7 +378,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:calc(35*va
   font-size:calc(21.5 * var(--s));
 }
 #cabinet:not(.swapped) .burst .creator-id + .live {
-  left:calc(5% + 300 * var(--s));
+  left:calc(5% + 350 * var(--s));
   top:calc(4 * var(--y) + 3 * var(--s));
   font-size:calc(19 * var(--s));
 }

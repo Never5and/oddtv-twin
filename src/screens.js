@@ -182,8 +182,15 @@ function tvHand(c){
 CarArcade.use({
  room:relay.role?'':'tv',limit:1,
  home:()=>phase==='menu'&&(page==='home'||tvLink?.display),
- paused:()=>phase==='paused'||!!tvLink?.paused,layoutKey:()=>[page,reversed(),tvLink?.display],
- place:(a,w,h)=>tvLink?[tvLink.display?54:51,tvLink.display?7.4:95,true]:phase==='paused'?[50,6,true]:a<1.08?[53,52.9,true]:[reversed()?28:72,6.9,h<500],
+ paused:()=>phase==='paused'||!!tvLink?.paused,layoutKey:()=>[page,reversed(),tvLink?.display,prefs.layout,prefs.gap,cabinet.className],
+ place:(a,w,h)=>{
+   if(tvLink)return [tvLink.display?54:51,tvLink.display?7.4:95,true];
+   if(phase==='paused')return [50,6,true];
+   const poster=screenEl.getBoundingClientRect();
+   const onPoster=!cabinet.classList.contains('swapped');
+   const center=poster.left+poster.width*(onPoster ? .616 : .5);
+   return [center/w*100,(poster.top+poster.height*.067)/h*100,poster.height<500,poster.width*(onPoster ? .285 : .47)]
+ },
  guide:()=>({title:'怪事 TV · 节目单',rows:[
    ['左摇杆 / 方向键','移动准星 / 按方向划动'],['右摇杆','快速指向'],[[0,7],'点按、连按或按住拖动'],[6,'按住精细移动'],[[4,5],'左右键 / 旋转类关卡转动'],[3,'准星回中'],[1,'取消拖动 / 返回'],[9,'暂停 / 继续']],
    note:'双屏为单人互动。默认左屏操作，右屏显示节目画面。回到节目单可换屏。'}),
