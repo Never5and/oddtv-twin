@@ -153,7 +153,7 @@ function sizeBoards(){
  const rect=mainCanvas.getBoundingClientRect();
  if(!rect.width||!rect.height)return;
  viewW=rect.width;viewH=rect.height;
- dpr=Math.min(window.devicePixelRatio||1,1680/viewW,1130/viewH,2.5);
+ dpr=Math.min(window.N5Display.density(undefined,true)||1,1680/viewW,1130/viewH,2.5);
  const u=parseFloat(cabinet.style.getPropertyValue('--s'));
  const top=80*u,bt=93*u;
  scale=Math.min(viewW/844,(viewH-top-bt)/455);

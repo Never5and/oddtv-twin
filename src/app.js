@@ -22,10 +22,10 @@ function loadProfile(raw){
    }
  }
 }
-try{loadProfile(JSON.parse(localStorage.getItem(recordKey)||'null'))}catch(e){storage=false}
+try{loadProfile(JSON.parse((window.N5Display?.store||localStorage).getItem(recordKey)||'null'))}catch(e){storage=false}
 function save(){
  if(relay.onSave?.())return;
- try{localStorage.setItem(recordKey,JSON.stringify({version:1,prefs,scores}));storage=true}catch(e){storage=false}
+ try{(window.N5Display?.store||localStorage).setItem(recordKey,JSON.stringify({version:1,prefs,scores}));storage=true}catch(e){storage=false}
 }
 function clearedCount(){return Object.keys(scores.done).filter(n=>Number(n)<300).length}
 function bossCount(){return bosses.filter(b=>scores.done[b.id]).length}
@@ -176,8 +176,8 @@ function makeGame(d,seed,finish,notice){
     if(prefs.mild)return;
     if(!side)g.shake=6;
     for(let i=0;i<n;i++){
-      let a=i*TAU/n+Math.random()*.6;
-      g.bits.push({x,y,t:g.age,d:.38+Math.random()*.21,dx:cos(a)*(45+Math.random()*84),dy:sin(a)*103-110,r:9+Math.random()*13,rot:i*1.3,side,item:i===0?id:null,f:pick(inks)})
+      let a=i*TAU/n+(window.N5Display?.roll?.()??Math.random())*.6;
+      g.bits.push({x,y,t:g.age,d:.38+(window.N5Display?.roll?.()??Math.random())*.21,dx:cos(a)*(45+(window.N5Display?.roll?.()??Math.random())*84),dy:sin(a)*103-110,r:9+(window.N5Display?.roll?.()??Math.random())*13,rot:i*1.3,side,item:i===0?id:null,f:pick(inks)})
     }
   },
   step(n,c,t){
@@ -274,7 +274,7 @@ function enterRound(){
  const faster=!d.boss&&r.index>0&&(infinite?(r.index%5===0||r.index%11===0):speeds.pace>r.pace+.01);
  Object.assign(r,speeds);
  r.cue=d.boss?1.4:r.type==='try'?1.65:faster?1.12:r.index===0?1.12:.84;
- r.seed=Math.floor(Math.random()*4294967296);
+ r.seed=Math.floor((window.N5Display?.roll?.()??Math.random())*4294967296);
  r.won=false;r.note='';r.revealTime=1;
  r.g=makeGame(d,r.seed,resolveGame,refreshClues);
  relay.start?.();
