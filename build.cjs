@@ -2,6 +2,15 @@ const fs=require('node:fs'),path=require('node:path');
 const {root,out,target}=require('./env.cjs');
 process.chdir(root);
 const read=p=>fs.readFileSync(p,'utf8').replace(/^\uFEFF/,'');
+
+function withSelector(html,selector){
+ if(!fs.existsSync(selector))return html;
+ const shell=fs.readFileSync(selector,'utf8');
+ if(!shell.includes('data-entry="'))return html;
+ const encoded=JSON.stringify(html).replace(/</g,'\\u003c');
+ const payload='<script type="application/json" id="n5-payload">'+encoded+'</script>';
+ return shell.replace('data-entry=','data-packed data-entry=').replace('</body>',()=>payload+'\n</body>');
+}
 async function build(){
   fs.mkdirSync(out,{recursive:true});
   // Earlier art caches include the actors but no illustrated sets.
@@ -38,7 +47,7 @@ async function build(){
       .replace('/* STYLE */',()=>read('src/skin.css'))
       .replace('/* ASSETS */',()=>'const ART='+art+', AUDIO='+JSON.stringify(sounds)+';')
       .replace('/* CODE */',()=>code);
-  fs.writeFileSync(target,html);
+  fs.writeFileSync(target,withSelector(html,path.join(root,'index.html')));
   console.log(path.basename(target),(Buffer.byteLength(html)/1048576).toFixed(2)+' MiB');
 }
 build().catch(e=>{console.error(e);process.exitCode=1});
